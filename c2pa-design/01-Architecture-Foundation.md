@@ -347,7 +347,7 @@ Claim Signing은 transaction·response 계약 없이 인증, request body와 발
 
 Claim AL1은 단계 7을 건너뛰고 instance authentication, identity/eligibility와 CSR PoP 결과를 policy decision에 결합한다. Claim AL2는 단계 7을 생략하거나 수동 승인으로 대체할 수 없다.
 
-단계 1~8에서 해당 profile에 필수인 판정이 모두 성공하기 전에는 단계 9~10을 호출하지 않는다. TSA의 transaction, idempotency와 response 처리는 [Overview §6](Overview.md#6-tsa-certificate-enrollment-api-논리-계약)의 TSA-only 설계가 소유하며 이 Claim 흐름에 적용하지 않는다.
+단계 1~8에서 해당 profile에 필수인 판정이 모두 성공하기 전에는 단계 9~10을 호출하지 않는다. TSA의 transaction, idempotency와 response 처리는 [TSA 요청 계약](tsa-leaf-enrollment-request/01-Enrollment-Request-Contract.md)의 TSA-only 설계가 소유하며 이 Claim 흐름에 적용하지 않는다.
 
 ### 7.2 Trust material 배포 흐름
 

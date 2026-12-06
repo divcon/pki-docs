@@ -23,12 +23,12 @@
 | [02 — Certificate Enrollment](02-Certificate-Enrollment.md) | C2PA 인증서 발급 요구를 구현 항목별로 설명하는 가이드 |
 | [03 — On-Device Runtime](03-On-Device-Runtime.md) | 외부 Generator Product와 On-Device TSA의 동작·연동 수용 기준 |
 | [04 — Security and Operations](04-Security-and-Operations.md) | CA 구성, 키·인증서 수명주기, 상태 서비스와 보안 운영 |
-| [05 — Conformance and Roadmap](05-Conformance-and-Roadmap.md) | 요구사항 추적, 적합성·시험·구현 순서와 배포 판정을 위한 목차 초안 |
+| [05 — Conformance and Roadmap](05-Conformance-and-Roadmap.md) | 요구사항 추적, 상세 시험 목록·구현 백로그와 배포 판정 기준 |
 | [Claim Signing 발급 요청 문서](claim-signing-enrollment-request/README.md) | 인증 방식, 요청 본문, CSR·Dynamic Evidence, 서버 검증과 미결정 사항 |
 | [TSA Leaf 발급 요청 문서](tsa-leaf-enrollment-request/README.md) | 기본 발급 요청 계약, CSR, 선택적 Attestation 확장과 서버 검증 |
 | [부록](appendix/) | 주제별 설계·검토 자료와 원문 참조 목록 |
 
-Claim Signing과 TSA 발급 요청의 세부 내용을 확인할 때는 각 문서 묶음의 README에서 시작한다. 해당 README가 안내하는 상세 문서, 정정 사항과 감사 기록을 함께 확인한다. Claim Signing 요청 문서 묶음은 요청 본문과 검증을 다루며, endpoint·response·state 등 일반 API 계약 전체를 정의하지 않는다.
+Claim Signing과 TSA 발급 요청의 세부 내용을 확인할 때는 각 문서 묶음의 README에서 시작한다. 현재 계약은 01~03 상세 문서와 반영된 정정 사항을 기준으로 읽는다. 감사 기록은 당시 판단을 확인할 때만 참고한다. Claim Signing 요청 문서 묶음은 요청 본문과 검증을 다루며, endpoint·response·state 등 일반 API 계약 전체를 정의하지 않는다.
 
 ## 권장 읽는 순서
 
@@ -39,7 +39,7 @@ Claim Signing과 TSA 발급 요청의 세부 내용을 확인할 때는 각 문�
 
 ## 문서 상태와 근거 확인
 
-이 문서들은 설계·검토 산출물이며, 상세 설계 초안과 목차 초안이 함께 있다. 문서의 존재만으로 구현이나 운영 준비가 완료됐음을 뜻하지 않는다. 사용할 때는 각 문서에 적힌 상태, 정정 이력, `TBD`와 승인 조건을 확인한다. 부록도 개별 문서의 초안·대체 여부를 확인한 뒤 사용한다.
+이 문서들은 설계·검토 산출물이며, 상세 설계·구현 백로그·선택적 대안이 함께 있다. 문서의 존재만으로 구현이나 운영 준비가 완료됐음을 뜻하지 않는다. 사용할 때는 각 문서에 적힌 상태, 정정 이력, `TBD`와 승인 조건을 확인한다. 부록도 개별 문서의 초안·대체 여부를 확인한 뒤 사용한다.
 
 [프로젝트 작성 지침](../AGENTS.md)에 따라 다음 원칙을 적용한다.
 

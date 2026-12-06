@@ -1,8 +1,10 @@
 # C2PA AL2 검증 증거를 이용한 인증서 발급 명세
 
+> 문서 상태: 대안 통합 설계. 기존 AL1 API가 있다는 가정에서 `attestationEvidence` wrapper를 추가하는 안이며 이 레포의 구현·운영 실적을 뜻하지 않는다. 현재 [Claim body](../claim-signing-enrollment-request/01-Enrollment-Request-Body.md)의 `evidenceItems` 계약과 혼합하지 않는다. 채택하려면 API·schema 변경을 별도로 결정한다.
+
 ## 1. 목적과 범위
 
-이 문서는 이미 운영 중인 C2PA AL1 인증서 발급 API와 새 요청 확인값 발급 API에 AL2 검증을 추가하는 방법을 정의한다. 여기서 발급하는 인증서는 C2PA Manifest 서명용 최종 인증서(Claim Signing Leaf)다.
+이 문서는 기존 C2PA AL1 인증서 발급 API가 있다는 가정 아래 그 API와 새 요청 확인값 발급 API에 AL2 검증을 추가하는 방법을 정의한다. 여기서 발급하는 인증서는 C2PA Manifest 서명용 최종 인증서(Claim Signing Leaf)다.
 
 주요 범위는 다음과 같다.
 

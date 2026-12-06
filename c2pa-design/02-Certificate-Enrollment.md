@@ -107,7 +107,7 @@ Certificate Platform이 발급하는 Leaf는 아래 두 종류다. Claim Signing
 
 #### 구현 시 확인할 것
 
-> 프로젝트 선택: 이 프로젝트의 enrollment wire contract는 `Overview` 6.2절처럼 DER PKCS#10을 채택한다. C2PA CP가 key ownership 확인 수단을 PKCS#10 하나로 제한하는 것은 아니지만, 별도 승인된 profile 없이 KMS configuration inspection을 암묵적 fallback으로 사용하지 않는다.
+> 프로젝트 선택: 이 프로젝트의 enrollment wire contract는 [Claim body](claim-signing-enrollment-request/01-Enrollment-Request-Body.md)와 [TSA 요청 계약](tsa-leaf-enrollment-request/01-Enrollment-Request-Contract.md)처럼 DER PKCS#10을 채택한다. C2PA CP가 key ownership 확인 수단을 PKCS#10 하나로 제한하는 것은 아니지만, 별도 승인된 profile 없이 KMS configuration inspection을 암묵적 fallback으로 사용하지 않는다.
 
 1. DER PKCS#10 CSR을 파싱한다.
 2. CSR의 `CertificationRequestInfo`에 대한 signature를 CSR SPKI로 검증한다.
@@ -482,84 +482,9 @@ C2PA Certificate Policy v0.2의 AL2 Dynamic Evidence 표는 O.5(구성요소 간
 
 ### 5.7 Android Key Attestation을 사용하는 경우
 
-C2PA Certificate Policy v0.2는 `K_claim`을 Android Key Attestation으로 입증하는 AL2 경로에 아래 field predicate를 명시한다. 이 표는 Android Claim AL2용이다. TSA Leaf에 그대로 적용되는 C2PA profile은 아니다.
+Android Claim AL2의 field predicate, ASN.1 타입·version, chain 선택·status·만료 예외, key binding과 반례 시험은 [Claim 상세 §13](claim-signing-enrollment-request/02-CSR-and-Dynamic-Evidence-Requirements.md#android-key-attestation)에서 관리한다. 이 절의 중복 표는 제거했으며, 필드 또는 provider 정책을 바꿀 때 그 문서를 수정한다. TSA의 기본 발급 요구로 전이하지 않는다.
 
-#### 5.7.1 요청을 신뢰하기 전에 확인할 chain과 key 결속
-
-CA는 Android attestation을 단말 밖의 신뢰 환경에서 다음 순서로 검증한다.
-
-1. CPL record가 `Android_KeyAttestation`을 허용하고 requested AL2가 `maxAssuranceLevel` 이내인지 확인한다.
-2. request가 함께 보낸 root를 신뢰하지 않고, CA가 사전에 승인한 provider profile의 trust-anchor snapshot으로 전체 X.509 chain과 certificate signature를 검증한다.
-3. certificate validity를 검증하고 provider가 공개한 certificate status/revocation 정보를 chain의 각 certificate에 적용한다.
-4. 최신 Android 검증 지침에 따라 trust anchor 쪽에서 leaf 방향으로 provisioning-information extension OID `1.3.6.1.4.1.11129.2.1.30`의 첫 occurrence를 찾는다. 이 extension이 있으면 Key Attestation extension OID `1.3.6.1.4.1.11129.2.1.17`이 root→leaf 순서의 바로 다음 certificate에 있어야 하며, 인접 조건이 맞지 않으면 거부한다.
-5. root 쪽에서 찾은 첫 Key Attestation extension occurrence만 선택한다. extension이 항상 배열의 leaf 위치에 있다고 가정하지 않는다.
-6. 선택된 certificate의 SPKI가 CSR SPKI와 같은지 확인하고 CSR signature PoP도 별도로 검증한다.
-7. `attestationVersion`과 `keymasterVersion`/`keyMintVersion`에 맞는 공식 DER schema로 extension을 파싱한다. version pair가 일치하지 않거나 지원하지 않는 version이면 추측해 파싱하지 않는다.
-8. 아래 predicate, O.3 보완 Evidence와 O.4 component coverage를 모두 평가한다.
-
-발급 전후의 key 결속은 다음과 같아야 한다.
-
-```text
-Android attestation extension을 가진 certificate의 SPKI
-== verified CSR.subjectPublicKeyInfo
-== issued Claim Leaf.subjectPublicKeyInfo
-```
-
-Google Play Services를 사용하는 Android 제품은 Google Hardware Attestation root set과 Google certificate status source를 provider profile로 사용한다. RKP attestation certificate의 `notBefore`/`notAfter`는 반드시 적용한다. 2021년 이전 factory attestation key의 expired-certificate 예외는 Google 공식 지침이 정한 root subject `SERIALNUMBER=f92009e853b6b045`로 이어지는 chain과 status 조건에만 적용하고, RKP나 OEM provider certificate에 일반화하지 않는다. Google Play Services가 없는 Android 제품은 OEM의 공식 root·chain·status·schema 문서와 CA의 별도 승인이 있어야 한다.
-
-#### 5.7.2 Claim AL2 field predicate
-
-Android `AuthorizationList`의 field가 ASN.1 문법상 `OPTIONAL`이어도, 아래 C2PA AL2 판정에 필요한 field가 없으면 증명 실패로 처리한다.
-
-| signed 위치/field | C2PA Claim AL2에서 확인할 값 | 실패 또는 구현 주의 |
-|---|---|---|
-| `attestationSecurityLevel` | `TrustedEnvironment(1)` 또는 `StrongBox(2)` | `Software(0)`, unknown 또는 누락 거부 |
-| `keymasterSecurityLevel` 또는 `keyMintSecurityLevel` | 해당 version schema의 `TrustedEnvironment(1)` 또는 `StrongBox(2)` | `Software(0)`, unknown 또는 누락 거부 |
-| `attestationChallenge` | 서버 record의 현재 challenge bytes와 exact-match | empty, mismatch, expired, replay 또는 이미 소진된 값 거부 |
-| `softwareEnforced.attestationApplicationId[709]` | 내부 DER `AttestationApplicationId`를 파싱 | malformed 또는 누락 거부 |
-| `package_infos[].package_name` | CA/CPL product profile에 등록한 Android package name | request의 평문 package name과만 비교하지 않음 |
-| `package_infos[].version` | 등록된 허용 version이며, CPL `minVersion`이 있으면 그 조건도 충족 | Android version 값과 CPL version 표현의 mapping은 CA가 사전 정의 |
-| `signature_digests[]` | app signing certificate chain별 leaf certificate의 등록된 SHA-256 digest | `SET OF OCTET_STRING`의 digest 길이·값 불일치 거부 |
-| `hardwareEnforced.purpose[1]` | `SIGN(2)` 포함 | 다른 purpose도 허용할지는 CA 강화정책. `SIGN` 누락은 거부 |
-| `hardwareEnforced.algorithm[2]` | `RSA(1)` 또는 `EC(3)` | Android C2PA 표는 Claim 일반 profile의 Ed25519 경로를 다루지 않음 |
-| `hardwareEnforced.keySize[3]` | RSA `2048/3072/4096`, EC `256/384/521` | algorithm과 size 불일치 또는 허용 외 값 거부 |
-| `hardwareEnforced.digest[5]` | SHA2-256(4), SHA2-384(5), SHA2-512(6) 중 허용값 | 누락 또는 허용 외 digest 거부 |
-| `hardwareEnforced.padding[6]` | RSA이면 `RSA_PSS(3)` | RSA인데 PSS authorization이 없으면 거부 |
-| `hardwareEnforced.ecCurve[10]` | EC이면 P-256(1), P-384(2), P-521(3) | key size와 curve가 맞지 않거나 EC인데 누락되면 거부 |
-| `hardwareEnforced.origin[702]` | `GENERATED(0)` | imported, derived, unknown 또는 누락 거부 |
-| `hardwareEnforced.rootOfTrust[704].deviceLocked` | `TRUE` | false 또는 누락 거부 |
-| `hardwareEnforced.rootOfTrust[704].verifiedBootState` | `Verified(0)` | SelfSigned, Unverified, Failed 또는 누락 거부 |
-| `hardwareEnforced.osPatchLevel[706]` | CSR 제출 월과 그 직전 3개월 중 하나이며 미래가 아님 | `YYYYMM` calendar parsing 후 비교 |
-| `hardwareEnforced.attestationIdBrand[710]` | 특정 brand로 제한된 제품이면 등록값 | 제품 제한이 있을 때 누락·불일치 거부 |
-| `hardwareEnforced.attestationIdManufacturer[716]` | 특정 manufacturer로 제한된 제품이면 등록값 | 제품 제한이 있을 때 누락·불일치 거부 |
-| `hardwareEnforced.attestationIdModel[717]` | 특정 model로 제한된 제품이면 등록값 | 제품 제한이 있을 때 누락·불일치 거부 |
-| `hardwareEnforced.vendorPatchLevel[718]` | CSR 제출일 기준 90일 이내이며 미래가 아님 | `YYYYMMDD` 유효 날짜로 파싱 |
-| `hardwareEnforced.bootPatchLevel[719]` | CSR 제출일 기준 90일 이내이며 미래가 아님 | CP v0.2 표의 Tag 718 표기는 Android 공식 schema와 불일치한다. 의미 조건은 CP를 따르고 parser tag는 공식 Android Tag 719를 사용 |
-
-`uniqueId`, `verifiedBootKey`, `verifiedBootHash`에는 C2PA가 공통 기대값을 정하지 않는다. 특히 `uniqueId`를 개별 device identity나 key-binding 근거로 사용하거나 불필요하게 보존하지 않는다. 특정 OEM firmware/image까지 제한하려면 `verifiedBootKey`·`verifiedBootHash`를 어떤 승인 Reference Value와 비교할지는 CA/provider profile이 별도로 정한다.
-
-`attestationVersion`과 `keymasterVersion`/`keyMintVersion`은 공식 schema의 대응쌍 `(1,2)`, `(2,3)`, `(3,4)`, `(4,41)`, `(100,100)`, `(200,200)`, `(300,300)`, `(400,400)`, `(500,500)` 중 CA가 지원하는 값이어야 한다. legacy와 최신 security-level field 이름도 선택된 version schema를 따른다.
-
-`softwareEnforced.attestationApplicationId`는 Android platform이 수집한 값이지만, `deviceLocked=true`와 `verifiedBootState=Verified`를 포함한 전체 신뢰 조건과 함께 평가한다. shared UID에서는 여러 package가 들어갈 수 있으므로, 예상하지 않은 동거 package를 허용할지, 등록 package의 포함만 볼지, exact set equality를 요구할지는 CA가 profile에 명시해야 한다. signing-key rotation 또는 여러 signing certificate chain을 지원할 때도 expected digest set의 포함만 요구할지 exact equality를 요구할지와 예상하지 않은 digest의 거부 여부를 정한다.
-
-#### 5.7.3 Android Evidence가 O.1~O.4 중 증명하는 범위
-
-| AL2 목표 | Android 표가 직접 제공하는 근거 | 별도로 필요한 판정 |
-|---|---|---|
-| O.1 Product instance | challenge, package/version, signing certificate digest, 조건부 brand/manufacturer/model | CPL version mapping, shared UID 정책, product Reference Value 일치 |
-| O.2 `K_claim` 보호 | attested SPKI, TEE/StrongBox level, hardware authorization, `origin=GENERATED`, CSR PoP | key가 해당 Generator Product instance의 Claim 서명 용도로 배타 통제되는 운영 보장 |
-| O.3 Claim Generator | verified boot와 platform patch, package/version/signer 일부 | Claim Generator 자체의 승인 revision/measurement와 vulnerability 판정 |
-| O.4 처리 경로 | device boot/patch 상태 일부 | camera/media/assertion pipeline 전체 component inventory와 각 identity/revision/Evidence coverage |
-
-따라서 Android 표의 값만 맞는다는 이유로 AL2를 발급하지 않는다.
-
-```text
-Android Key Attestation predicates
-AND Claim Generator revision/reference-value evidence
-AND O.4 component inventory coverage
-AND CPL/product mapping
-== AL2 PASS
-```
+검증된 attestation certificate의 SPKI, CSR SPKI와 최종 Claim Leaf SPKI가 결속되어야 한다. Android의 key protection과 boot/patch 증명만으로 O.1~O.4 전체를 충족했다고 판정하지 않는다. 승인된 제품·CPL mapping, Claim Generator revision/reference value와 O.4 처리 경로의 component coverage를 함께 확인한다. Freshness·지원 version·legacy 만료 예외·shared UID·signer set 선택은 승인 provider profile에 따르며 과거 설명의 예시값을 운영 승인값으로 사용하지 않는다.
 
 ### 5.8 AL2 실패 시 lower AL 평가
 

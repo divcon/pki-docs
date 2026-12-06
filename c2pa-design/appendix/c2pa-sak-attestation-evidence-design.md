@@ -1,5 +1,7 @@
 # C2PA AL2 SAK Attestation Evidence 설계
 
+> 문서 상태: 선택적 SAK 대안 검토. 현재 선택한 Android Key Attestation provider의 운영 승인이나 기본 요청 계약이 아니다. [Claim 상세](../claim-signing-enrollment-request/02-CSR-and-Dynamic-Evidence-Requirements.md)를 기준으로 사용하고, SAK 채택 시 별도 profile과 검증 근거를 승인한다.
+
 ## 1. 목적
 
 이 문서는 C2PA Claim Signing Leaf 인증서의 AL2 enrollment에 사용할 Attestation Evidence를 정의한다.

@@ -157,3 +157,68 @@ private key, 불필요한 raw Evidence, 직접 장치 식별자 및 client self-
 - [RFC 2985 §5.4.2](https://www.rfc-editor.org/rfc/rfc2985.html#section-5.4.2): CSR의 `extensionRequest` 속성
 - [RFC 5280 §4.2.1.9](https://datatracker.ietf.org/doc/html/rfc5280#section-4.2.1.9): `cA=FALSE`인 인증서의 `pathLenConstraint` 금지
 - RFC 2986, RFC 5280, RFC 3161
+
+## Optional Custom On-Device TSA Attestation Profile
+
+이 절 전체는 CA가 명시적으로 채택한 optional CPS/provider 확장에만 적용한다. Base `c2pa-on-device-tsa` 발급의 C2PA prerequisite가 아니다. 현재 이 architecture의 optional TSA attestation profile은 challenge flow만 정의하며 non-challenge TSA profile은 없다. Non-challenge freshness 선택지는 Claim AL2 provider profile에만 적용하고, TSA에 추가하려면 별도 versioned CPS/provider profile과 감사를 거쳐야 한다.
+
+### 증명할 사실
+
+이 optional profile의 TSA enrollment Evidence는 최소한 다음 사실을 하나의 검증 가능한 서명 범위로 결합해야 한다.
+
+1. `K_tsu`가 승인된 TEE에서 생성되었다.
+2. `K_tsu` 개인키가 non-exportable이다.
+3. `K_tsu`가 Timestamp signing 용도로 제한된다.
+4. 승인된 TSA TA가 해당 TEE에서 실행 중이다.
+5. TSA TA identity/measurement와 `K_tsu`가 같은 Evidence에 결합되어 있다.
+6. TEE/TCB가 production, non-debug, non-rollback 상태다.
+7. Evidence가 현재 CA transaction challenge에 대한 것이다.
+
+### 권장 Evidence claims
+
+| 영역 | Claim | 요구 | 검증 목적 |
+|---|---|---:|---|
+| Profile | `profileId`, `profileVersion` | 필수 | parser와 정책 선택 |
+| Freshness | `challenge` | 필수 | 현재 enrollment와 결합 |
+| Audience | `audience`/`verifierId` | 필수 | 다른 CA로 Evidence 전용 방지 |
+| Transaction | `transactionContext` | 조건부 | 추가적인 요청 바인딩 |
+| TSA | `tsaServiceId` | 필수 | 승인된 TSA operator/service와 연결 |
+| TSU | `tsuInstanceId` | 필수 | 서버가 발급한 TSU slot 및 단일 signing-active key 관리 |
+| Key | `attestedSubjectKeyFormat` + `attestedSubjectKey` | 필수 | provider version이 고정한 `DER_SPKI` 또는 `SHA256_DER_SPKI`로 CSR 및 최종 Leaf와 바인딩; cross-encoding identity는 별도 승인 전 사용 금지 |
+| Key | `keySecurityLevel` | 필수 | TEE 또는 승인 보안 수준 |
+| Key | `keyOrigin` | 필수 | TEE 내부 `GENERATED` 확인 |
+| Key | `nonExportable` | 필수 | 개인키 반출 금지 |
+| Key | `keyPurpose` | 필수 | Timestamp 전용 sign 목적 |
+| Key | algorithm/curve/size/digest/padding | 필수 | TSA 인증서 정책 적합성 |
+| TA | `taUuid`, `taMeasurement` | 필수 | 승인된 TSA TA 식별 |
+| TA | signer digest, version | 직접 또는 기준값 | 공급자·버전 적격성 |
+| TEE | implementation ID | 필수 | provider profile 선택 |
+| TEE | TCB/security version | 필수 | 최소 보안 버전 확인 |
+| TEE | lifecycle/debug 상태 | 필수 | production 및 non-debug 확인 |
+| TEE | secure boot/rollback 상태 | 지원 시 필수 | 이미지 인증과 downgrade 차단 |
+
+Evidence의 `tsaServiceId`와 `tsuInstanceId`는 enrollment 응답에서 받은 서버 원본과 일치해야 한다. Evidence에 단말의 현재 시각을 넣더라도 인증서 발급 freshness의 신뢰 근거로 사용하지 않는다. Enrollment freshness는 서버 challenge로 판정한다.
+
+### Attestation signer 분리
+
+권장 구조는 TSA TA와 Attestation signer를 논리적으로 분리하는 것이다.
+
+- TSA TA: `K_tsu` 생성·사용, CSR, 신뢰 시간, RFC 3161 처리
+- Attestation Service/AK: TEE가 제공하는 TA measurement와 키 속성을 읽어 Evidence 서명
+
+동일 TA가 두 역할을 수행한다면 다음 조건이 필요하다.
+
+- Attestation Key 사용이 승인된 TA identity에 하드웨어적으로 제한된다.
+- TA가 임의로 전달한 measurement/TCB/debug 값을 그대로 서명할 수 없다.
+- 측정값은 TEE core, secure monitor 또는 동등한 trusted source에서 직접 얻는다.
+- Self-Assertion만으로 원격 신뢰를 구성하지 않는다.
+
+## 최종 TSA Leaf와 서비스 DN 설계
+
+최종 인증서의 알고리즘·유효기간 상한·확장·criticality는 [공통 profile 표와 self-check](../02-Certificate-Enrollment.md#81-세-profile-비교)에서 관리한다. TSA 90일 기본·최대는 승인 전 프로젝트 제안이며 표준 상한과 구분한다. Claim Signing 용도를 혼합하지 않는다.
+
+C2PA profile은 TSA service의 unique name과 C/O/CN 존재를 요구하지만 이 프로젝트의 DN canonical encoding까지 정의하지는 않는다. 아래 canonical DN은 발급 인증서용 프로젝트 제안이며 CSR exact-match 규칙이 아니다. 이 프로젝트는 승인될 CPS/profile에서 RDN 순서를 `C,O,CN`, 각 RDN을 single-valued로 고정한다. `C`는 countryName의 PrintableString 제약을 지키고, `O`·`CN`의 DirectoryString은 UTF8String으로 고정한다. 값은 Unicode NFC로 정규화하고 control character와 leading/trailing space를 거부한 뒤 X.501 Name을 DER encoding한다. 그 exact DER byte를 `canonicalTsaSubjectDn`의 비교값으로 사용한다. 서로 다른 `tsaServiceId`는 같은 canonical Subject를 사용할 수 없고 DB global unique constraint로 강제한다. Subject는 TSU가 아니라 TSA service identity이므로 같은 service의 initial/re-key와 여러 TSU certificate는 같은 Subject를 사용하며 요청자 입력으로 바꾸지 않는다.
+
+TSA CSR schema는 참고용이며 필수 gate가 아니다. `extensionRequest`가 없어도 수락하고 모든 요청 확장을 사용하지 않는다. CSR 구조·PoP·SPKI·프로젝트 Subject 입력 정책과 TSA I/A/V는 유지한다. CA는 모든 확장을 직접 생성하고 발급 인증서를 `tsaLeaf.cert.schema.json` 및 CP profile로 검증한다([상세 정책](../02-Certificate-Enrollment.md#csr-extension-policy)).
+
+DN encoding 정리: `countryName`은 [RFC 5280 Appendix A.1](https://www.rfc-editor.org/rfc/rfc5280.html#appendix-A.1)의 `PrintableString (SIZE (2))`를 따른다. 기존 개요의 DirectoryString 선택을 C/O/CN 모두의 ASN.1 타입으로 확대하지 않는다.

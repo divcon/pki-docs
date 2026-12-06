@@ -1,5 +1,7 @@
 # 03 — External Runtime Acceptance 상세 설계
 
+> 범위: 외부 Generator/TSA가 CA와 연동하기 위한 수용 기준이다. 단말 내부 구현을 이 레포의 CA 서버 납품 범위에 추가하지 않는다. Server activation 계약은 [04 §3.3](04-Security-and-Operations.md#33-tsa-key-activation과-ca-validity의-분리), 발급 요청은 각 request 문서가 소유한다.
+
 > 상태: 상세 설계 초안. 이 문서는 Certificate Platform의 납품물이 아닌 외부 Generator Product와 On-Device TSA가 발급 인증서를 올바르게 사용하는지 판정하는 device-side acceptance contract를 정의한다. 파일명은 기존 링크 호환을 위해 유지한다.
 
 > **2026-09-02 TSA enrollment 정정:** 이 문서의 TEE/key/time/single-active 요구는 runtime/implementation acceptance다. C2PA는 그 상태를 TSA Leaf API마다 Compound Evidence로 제출하라고 요구하지 않는다. Signed observation, Custom Attestation과 staged activation은 채택한 project/CPS mechanism에만 적용한다.

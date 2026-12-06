@@ -1,5 +1,7 @@
 # TSA Leaf enrollment 독립 감사 및 정정 기록
 
+> 과거 검토 이력. 아래 판정·파일 hash·ZIP 검사는 기록 당시의 snapshot이다. 현재 계약이나 이번 정리의 검증 결과로 사용하지 않는다. 이후 Subject·CSR 정책 정정을 포함한 현재 요구는 이 폴더의 01~03 문서를 따른다.
+
 ## 1. 철회한 이전 결론
 
 이전 감사에서는 architecture 내부 설계 문장을 전제로 삼아 다음을 TSA Leaf 발급의 mandatory gate로 유지했다.

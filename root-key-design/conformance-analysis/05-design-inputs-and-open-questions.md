@@ -83,3 +83,66 @@
 [identity]: https://github.com/c2pa-org/conformance-public/blob/2466172859fad1215f7aaf7e3768b41a0ac29abc/docs/v0.2/C2PA%20Certificate%20Policy.md#L401-L485
 
 [root]: https://github.com/c2pa-org/conformance-public/blob/2466172859fad1215f7aaf7e3768b41a0ac29abc/docs/v0.2/cert-profiles/rootCA.cert.yaml
+
+## 기존 대응표의 미완료 검증 인계
+
+<a id="legacy-matrix-handoff"></a>
+
+삭제한 `c2pa-requirements-matrix.md`의 M01~M17 ID와 남은 실증 과제를 여기로 통합했다. 규범 요구는 앞의 분석 ID와 01~04장을 기준으로 관리한다. 아래의 “문서 반영”은 기존 기록 상태이며 구현·운영·등록의 통과 판정이 아니다. 모든 실환경 증빙은 미완료다.
+
+기존 대응표의 기준 commit은 `7b2fcb3ca5f60bbd4c6dfc6ccfaccaaa5ff9fc50`, 이 분석은 `2466172859fad1215f7aaf7e3768b41a0ac29abc`다. 두 revision의 CP·Program 원문 bytes가 동일함을 정리 시 확인했다. CP SHA-256은 `124fad3e3d578f40867557719f5599110a57be010e6aa4d3a3408695afdae77b`, Program은 `23c8dedd6e39238b3f4d0b8b2ba0bad38fe717a683146440f6354c6a58e50586`이다. 모든 profile/schema의 동일성까지 주장하지 않으며 기존 source manifest와 버전 이력을 유지한다.
+
+| 기존 ID / 분석 ID | 당시 원문 위치 | 남은 증빙·검증 |
+|---|---|---|
+| M01 → P01–P09, U01–U06 | [Certificate Profiles][CP-PROFILES], [Key Pair and Certificate Usage][CP-USAGE] | 문서 반영. 실제 인증서의 알고리즘·확장·pathLen·체인 프로파일 검사 필요. TSA 계층은 V02 미확인 |
+| M02 → O02–O03, K04–K05 | [Certificate Issuance][CP-ISSUANCE], [Procedural Controls][CP-PROCEDURAL] | 문서 반영. HSM quorum과 절차의 조합이 단독 서명·관리·복구 우회를 막는지 V03 PoC 필요. N/M 값은 미정 |
+| M03 → C01–C10, E02–E04 | [CA 키 생성][CP-KEYGEN] 및 [Program의 Certificate Policy][PROGRAM-CP] | 문서 보완. 실제 ceremony·프로파일 검증·등록 증빙 미작성. CP의 기록만으로 Program의 독립 입회를 대체하지 않음 |
+| M04 → O18, Q06 | [Certificate Renewal][CP-RENEWAL], [Re-key][CP-REKEY], [Modification][CP-MODIFICATION] | 문서 보완. 동일 키 재발급 거부, 같은 인증서 재전달, 새 키 교체, 불확정 서명 복구 시험 필요 |
+| M05 → O11 | [Repositories][CP-REPOSITORIES] | 문서 보완. 저장·보존·검색·삭제 정책과 복원 시험 필요. 조기 폐지로 보존 기산점을 앞당기지 않음 |
+| M06 → O23–O26 | [Certificate Status Services][CP-STATUS] | 문서 보완. 만료·CA 교체·운영 종료 후에도 유효한 응답을 제공할 원장·응답자 교체·이관 검증 필요. CRL 미사용 결정 유지 |
+| M07 → U05, P09, O25 | [Key Pair and Certificate Usage][CP-USAGE], [응답자 프로파일][OCSP-PROFILE], [RFC 6960 §4.2.2.2][RFC-OCSP] | 문서 반영. 일반 OCSP ICA 대신 issuer별 직접 위임. 외부 검증기의 NoCheck·stapling·앵커 처리 시험 필요 |
+| M08 → K06, O14 | [Key Backup and Recovery][CP-KEYBACKUP] | 문서 보완. 선정할 HSM의 백업 위치·권한·복구 후 통제 및 실제 연간 검토 증빙 필요 |
+| M09 → O15–O16, Q14 | [Key Archival][CP-KEYARCHIVAL], [Compromise and Disaster Recovery][CP-RECOVERY] | 문서 보완. 운영 복구용 백업과 기록 아카이브의 분리, 파기·잔여 의무 처리 검증 필요. 복구 시험 연 1회는 설계 제안 |
+| M10 → O12–O13 | [Audit Logging Procedures][CP-AUDIT], [Records Archival][CP-ARCHIVAL] | 문서 보완. 로그 저장소·변경 권한 분리·검토 절차와 유형별 최종 보존 기간 필요. 모든 로그에 CP가 같은 1년 규칙을 정한 것은 아님 |
+| M11 → O01, Q17 | [Publication][CP-PUBLICATION] | 문서 보완. CPS 등 실제 고지 문서와 운영 절차 작성·일치 확인 필요 |
+| M12 → E09–E13 | [Certificate Issuance][CP-ISSUANCE], [Certificate Acceptance][CP-ACCEPTANCE], [Subscriber 키 생성][CP-SUBSCRIBER] | 인계 조건 보완. Phone/TV의 제품·Subscriber·attestation·leaf 발급 증빙 필요. 중앙이 claim-signing 키를 생성하는 흐름은 사용하지 않음 |
+| M13 → O21–O22, Q20 | [Certificate Revocation][CP-REVOCATION] | 문서 보완. 제품 상태·사고 통보 연동, 처리 시간, 요청 검증·OCSP 반영·통보 훈련 필요 |
+| M14 → T01 | [General TSA Requirements][CP-TSA-GENERAL] | 인계 조건 보완. 시간 소스·정확도·중단 시험과 운영 정책을 플랫폼이 증빙. 1초 이내 정확도는 SHOULD |
+| M15 → T01 | [On-Device TSA][CP-TSA-DEVICE] | 인계 조건 보완. Phone 및 해당 TV의 TEE·시도 기록·오프라인 오차 시험 필요. 24시간마다 성공해야 한다는 요구로 바꾸지 않음 |
+| M16 → T01 | [Backend TSA][CP-TSA-BACKEND] | 해당 형태 선택 시 적용. 실제 장치의 평가·인증과 배포 구성 확인 필요. CA용 HSM 조건만으로 대체 불가 |
+| M17 → O17, O20, Q18 | [Key Changeover][CP-CHANGEOVER], [CA or RA Termination][CP-TERMINATION] | 문서 보완. 제품별 FOTA·신뢰 저장소·독립 업데이트 권한 조사와 전환 시험 필요. 종료 후 보존·상태 제공 의무도 추적 |
+
+V01은 Q05, V02는 Q02, V03은 [CA 앱 통제 PoC](../ca-software-requirements.md#control-verification), V04/V05는 [신뢰 앵커 교체](../trust-anchor-migration.md)에서 추적한다. V01의 포괄 면제·전면 적용, V02의 계층 수용을 미확인 상태로 유지한다.
+
+실행 준비는 **적용 원문·조항 → Root/First 적용 판단 → 담당 역할 → 절차·설정 → 증거 위치·검토 결과 → 미비점·조치**를 연결해야 한다. 생성 전에는 역할·환경·통제·스크립트·입회·기록을, 생성 직후에는 보호된 backup과 인계를, 상태 제공/하위 발급 전에는 해당 운영 절차를 갖춘다. 생성 당시 증거를 등록 직전의 문서 작성으로 대신하지 않는다. 일반 독립 제3자 감사 SHOULD와 특정 제출 증거 조건을 연례 WebTrust 의무로 확대하지 않는다. 조직·담당자 배정은 R11에 따라 미정이다.
+
+[CP-PROFILES]: https://github.com/c2pa-org/conformance-public/blob/7b2fcb3ca5f60bbd4c6dfc6ccfaccaaa5ff9fc50/docs/v0.2/C2PA%20Certificate%20Policy.md#certificate-profiles
+[CP-USAGE]: https://github.com/c2pa-org/conformance-public/blob/7b2fcb3ca5f60bbd4c6dfc6ccfaccaaa5ff9fc50/docs/v0.2/C2PA%20Certificate%20Policy.md#key-pair-and-certificate-usage
+[CP-ISSUANCE]: https://github.com/c2pa-org/conformance-public/blob/7b2fcb3ca5f60bbd4c6dfc6ccfaccaaa5ff9fc50/docs/v0.2/C2PA%20Certificate%20Policy.md#certificate-issuance
+[CP-PROCEDURAL]: https://github.com/c2pa-org/conformance-public/blob/7b2fcb3ca5f60bbd4c6dfc6ccfaccaaa5ff9fc50/docs/v0.2/C2PA%20Certificate%20Policy.md#procedural-controls
+[CP-KEYGEN]: https://github.com/c2pa-org/conformance-public/blob/7b2fcb3ca5f60bbd4c6dfc6ccfaccaaa5ff9fc50/docs/v0.2/C2PA%20Certificate%20Policy.md#key-pair-generation-and-installation-by-cas
+[CP-RENEWAL]: https://github.com/c2pa-org/conformance-public/blob/7b2fcb3ca5f60bbd4c6dfc6ccfaccaaa5ff9fc50/docs/v0.2/C2PA%20Certificate%20Policy.md#certificate-renewal
+[CP-REKEY]: https://github.com/c2pa-org/conformance-public/blob/7b2fcb3ca5f60bbd4c6dfc6ccfaccaaa5ff9fc50/docs/v0.2/C2PA%20Certificate%20Policy.md#certificate-re-key
+[CP-MODIFICATION]: https://github.com/c2pa-org/conformance-public/blob/7b2fcb3ca5f60bbd4c6dfc6ccfaccaaa5ff9fc50/docs/v0.2/C2PA%20Certificate%20Policy.md#certificate-modification
+[CP-REPOSITORIES]: https://github.com/c2pa-org/conformance-public/blob/7b2fcb3ca5f60bbd4c6dfc6ccfaccaaa5ff9fc50/docs/v0.2/C2PA%20Certificate%20Policy.md#repositories
+[CP-STATUS]: https://github.com/c2pa-org/conformance-public/blob/7b2fcb3ca5f60bbd4c6dfc6ccfaccaaa5ff9fc50/docs/v0.2/C2PA%20Certificate%20Policy.md#certificate-status-services
+[CP-KEYBACKUP]: https://github.com/c2pa-org/conformance-public/blob/7b2fcb3ca5f60bbd4c6dfc6ccfaccaaa5ff9fc50/docs/v0.2/C2PA%20Certificate%20Policy.md#key-backup-and-recovery
+[CP-KEYARCHIVAL]: https://github.com/c2pa-org/conformance-public/blob/7b2fcb3ca5f60bbd4c6dfc6ccfaccaaa5ff9fc50/docs/v0.2/C2PA%20Certificate%20Policy.md#key-archival
+[CP-RECOVERY]: https://github.com/c2pa-org/conformance-public/blob/7b2fcb3ca5f60bbd4c6dfc6ccfaccaaa5ff9fc50/docs/v0.2/C2PA%20Certificate%20Policy.md#compromise-and-disaster-recovery
+[CP-AUDIT]: https://github.com/c2pa-org/conformance-public/blob/7b2fcb3ca5f60bbd4c6dfc6ccfaccaaa5ff9fc50/docs/v0.2/C2PA%20Certificate%20Policy.md#audit-logging-procedures
+[CP-ARCHIVAL]: https://github.com/c2pa-org/conformance-public/blob/7b2fcb3ca5f60bbd4c6dfc6ccfaccaaa5ff9fc50/docs/v0.2/C2PA%20Certificate%20Policy.md#records-archival
+[CP-PUBLICATION]: https://github.com/c2pa-org/conformance-public/blob/7b2fcb3ca5f60bbd4c6dfc6ccfaccaaa5ff9fc50/docs/v0.2/C2PA%20Certificate%20Policy.md#publication
+[CP-ACCEPTANCE]: https://github.com/c2pa-org/conformance-public/blob/7b2fcb3ca5f60bbd4c6dfc6ccfaccaaa5ff9fc50/docs/v0.2/C2PA%20Certificate%20Policy.md#certificate-acceptance
+[CP-SUBSCRIBER]: https://github.com/c2pa-org/conformance-public/blob/7b2fcb3ca5f60bbd4c6dfc6ccfaccaaa5ff9fc50/docs/v0.2/C2PA%20Certificate%20Policy.md#key-pair-generation-and-installation-by-subscribers
+[CP-REVOCATION]: https://github.com/c2pa-org/conformance-public/blob/7b2fcb3ca5f60bbd4c6dfc6ccfaccaaa5ff9fc50/docs/v0.2/C2PA%20Certificate%20Policy.md#certificate-revocation
+[CP-TSA-GENERAL]: https://github.com/c2pa-org/conformance-public/blob/7b2fcb3ca5f60bbd4c6dfc6ccfaccaaa5ff9fc50/docs/v0.2/C2PA%20Certificate%20Policy.md#general-tsa-requirements
+[CP-TSA-DEVICE]: https://github.com/c2pa-org/conformance-public/blob/7b2fcb3ca5f60bbd4c6dfc6ccfaccaaa5ff9fc50/docs/v0.2/C2PA%20Certificate%20Policy.md#on-device-tsa
+[CP-TSA-BACKEND]: https://github.com/c2pa-org/conformance-public/blob/7b2fcb3ca5f60bbd4c6dfc6ccfaccaaa5ff9fc50/docs/v0.2/C2PA%20Certificate%20Policy.md#backend-tsa
+[CP-CHANGEOVER]: https://github.com/c2pa-org/conformance-public/blob/7b2fcb3ca5f60bbd4c6dfc6ccfaccaaa5ff9fc50/docs/v0.2/C2PA%20Certificate%20Policy.md#key-changeover
+[CP-TERMINATION]: https://github.com/c2pa-org/conformance-public/blob/7b2fcb3ca5f60bbd4c6dfc6ccfaccaaa5ff9fc50/docs/v0.2/C2PA%20Certificate%20Policy.md#ca-or-ra-termination
+[CP-OPERATIONS]: https://github.com/c2pa-org/conformance-public/blob/7b2fcb3ca5f60bbd4c6dfc6ccfaccaaa5ff9fc50/docs/v0.2/C2PA%20Certificate%20Policy.md#facility-management-and-operational-controls
+[PROGRAM-CP]: https://github.com/c2pa-org/conformance-public/blob/7b2fcb3ca5f60bbd4c6dfc6ccfaccaaa5ff9fc50/docs/v0.2/C2PA%20Conformance%20Program.md#certificate-policy
+[PROGRAM]: https://github.com/c2pa-org/conformance-public/blob/7b2fcb3ca5f60bbd4c6dfc6ccfaccaaa5ff9fc50/docs/v0.2/C2PA%20Conformance%20Program.md
+[OCSP-PROFILE]: https://github.com/c2pa-org/conformance-public/blob/7b2fcb3ca5f60bbd4c6dfc6ccfaccaaa5ff9fc50/docs/v0.2/cert-profiles/ocspResponderLeaf.cert.yaml
+[TSA-PROFILE]: https://github.com/c2pa-org/conformance-public/blob/7b2fcb3ca5f60bbd4c6dfc6ccfaccaaa5ff9fc50/docs/v0.2/cert-profiles/tsaIssuingCA.cert.yaml
+[RFC-OCSP]: https://www.rfc-editor.org/rfc/rfc6960.html#section-4.2.2.2

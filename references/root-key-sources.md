@@ -74,7 +74,9 @@ d1d4b932320866479fc78abbcd81c35234bdb6f666ca8138fbca71b8bbdf198a  C2PA Conforman
 | TUF specification 1.0.36, 2026-08-05 | [공식 명세](https://theupdateframework.github.io/specification/latest/) | §2 역할, §5.3/§6.1 업데이트 키 전환. 확인일 이후 latest 변경 가능 |
 | NIST FIPS 204, 2024-08-13 | [ML-DSA 표준 소개 및 원문](https://csrc.nist.gov/pubs/fips/204/final) | PQC 서명 알고리즘 후보의 표준 상태 |
 
-## AWS
+## AWS — 과거 제품 검토 출처
+
+2026-12-06 정리에서 CloudHSM 전용 조사 문서 3개를 삭제하고 HSM 제품 선택을 미정으로 변경했다. 이 목록은 과거에 확인한 원문의 출처 이력으로만 유지하며 현재 설계의 제품 선택이나 구현 요구를 뜻하지 않는다.
 
 아래는 확인일의 공식 온라인 문서다. 고정된 SDK 버전이나 HSM 모델에 대한 실험 결과가 아니며 실제 배포 버전의 지원 여부는 별도 검증한다.
 
@@ -87,7 +89,7 @@ d1d4b932320866479fc78abbcd81c35234bdb6f666ca8138fbca71b8bbdf198a  C2PA Conforman
 | [ECDSA CLI 서명](https://docs.aws.amazon.com/cloudhsm/latest/userguide/cloudhsm_cli-crypto-sign-ecdsa.html) | approval 옵션·raw/digest 입력 |
 | [Client SDK 5 serverless 지원](https://docs.aws.amazon.com/cloudhsm/latest/userguide/sdk8-serverless.html) | Lambda 지원과 quorum 설계 적합성의 구분 |
 | [PKCS#11 mechanisms](https://docs.aws.amazon.com/cloudhsm/latest/userguide/pkcs11-mechanisms.html) | ML-DSA 기재 확인. C2PA/모듈인증/CLI quorum까지 보장하는 근거로 사용하지 않음 |
-| [AWS 중국 서비스 목록](https://www.amazonaws.cn/en/about-aws/regional-product-services/) | 앞선 검토에서 CloudHSM이 목록에 없음을 확인. 이번 설계는 CN 미구축이라는 사용자 결정을 적용 |
+| [AWS 중국 서비스 목록](https://www.amazonaws.cn/en/about-aws/regional-product-services/) | 앞선 검토에서 CloudHSM이 목록에 없음을 확인. 현재 설계는 제품과 무관하게 CN에 Root·First 키 보관용 HSM을 두지 않음 |
 
 ## 증거의 한계
 

@@ -1,5 +1,7 @@
 # C2PA AL2 인증서 발급 Attestation 요구사항
 
+> 문서 상태: 설명용 참고 문서. 현재 요청 필드·검증 규칙의 기준은 [Claim 요청 묶음](../claim-signing-enrollment-request/README.md)이며 이 문서를 독립 규격이나 운영 승인으로 사용하지 않는다.
+
 ## 1. 적용 범위
 
 기준 문서는 현재 저장소의 C2PA Conformance Program v0.2 자료다. 적용 범위는 다음과 같다.

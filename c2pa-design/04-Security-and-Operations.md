@@ -30,7 +30,7 @@
 | 외부 Claim/Timestamp runtime과 activation device acceptance | [03 External Runtime Acceptance](03-On-Device-Runtime.md) | Claim에는 incident·status handoff만, TSA activation에는 server transaction·signed contract와 reconciliation만 정의 |
 | 공통 신뢰 경계와 `AF-*` 불변조건 | [01 Architecture Foundation](01-Architecture-Foundation.md) | `AF-LIFE-*`, `AF-AUD-*`, `AF-KEY-*`를 운영 통제로 구체화 |
 | RTM, test catalog와 release 판정 | [05 Conformance and Roadmap](05-Conformance-and-Roadmap.md) | 검증 가능한 control ID와 production gate 제공 |
-| TSA Enrollment API의 Leaf/chain 반환 형식 | [Overview §6.3](Overview.md#63-응답) | TSA-only 반환 chain의 적격성·순서·상태를 보장; Claim response는 정의하지 않음 |
+| TSA Enrollment API의 Leaf/chain 반환 형식 | [TSA 요청 계약 §7](tsa-leaf-enrollment-request/01-Enrollment-Request-Contract.md#7-결과) | TSA-only 반환 chain의 적격성·순서·상태를 보장; Claim response는 정의하지 않음 |
 
 Certificate Platform은 CA certificate와 Subscriber Leaf의 발급·상태를 운영한다. 외부 Generator의 `K_claim`, TSA TA의 `K_tsu`, trusted-time runtime과 Timestamp 발급 상태는 권위 있게 소유하지 않는다. 외부 상태 telemetry를 수집하는 설계라면 freshness와 source authenticity가 검증된 observation만 기록하며, CA의 `good` status를 외부 key activation이나 runtime 정상 상태로 해석하지 않는다. Runtime 준수는 signed observation만이 아니라 설계·시험·운영 감사 evidence로도 판정할 수 있다.
 
@@ -200,28 +200,45 @@ ISSUING → ISSUED_VALID → EXPIRED
 
 ### 3.3 TSA key activation과 CA validity의 분리
 
-On-Device TSA의 staged activation은 C2PA가 정한 X.509 상태가 아니라 이 프로젝트의 `ARCH-DECISION`이다.
-
-이 절은 Certificate Platform의 server activation resource/state machine, signed authorization·receipt·finalization contract와 reconciliation의 canonical owner다. 03은 device-side 검증·실행과 실제 key-state observation을, 02는 TSA Leaf enrollment와 검증된 issuance tuple 전달만 소유한다. 이 protocol은 `ARCH-DECISION`이며 C2PA 또는 RFC 3161 wire format이 아니다.
+인증서 상태, 외부 장치 키 상태와 activation transaction은 서로 다른 상태기계다. CA는 인증서 상태만 권위 있게 소유한다.
 
 ```text
-TSA Leaf certificate: ISSUED_VALID 또는 REVOKED/EXPIRED
+Certificate record (CA authoritative):
+  ISSUING → ISSUED_VALID → EXPIRED
+                         └→ REVOKED (terminal, OCSP/CRL publication)
 
-External TEE key: STAGED_DISABLED → COMMITTED_DISABLED
-                                     → SIGNING_ACTIVE → RETIRED → DESTROYED
+External TSA device key state (`K_tsu` only; device authoritative, server-observed only):
+  STAGED_DISABLED → COMMITTED_DISABLED → SIGNING_ACTIVE → RETIRED → DESTROYED
 
-Server activation transaction: PREPARED → COMMIT_AUTHORIZED
-                                         → DEVICE_COMMITTED → SERVER_FINALIZED
+Activation transaction (server authoritative):
+  PREPARED → COMMIT_AUTHORIZED → DEVICE_COMMITTED → SERVER_FINALIZED
+     └→ ABORTED (authorization 전만)
+              COMMIT_AUTHORIZED/DEVICE_COMMITTED ─→ RECOVERY_REQUIRED
 ```
+
+Claim Signing certificate의 설치·사용에 의한 acceptance는 발급 전 Agreement gate를 대체하지 않으며, 이 절의 TSA key activation protocol 대상이 아니다. Staged activation을 채택한 경우 서버는 freshness가 있는 authenticated TSA device observation과 `observedAt`을 보관한다. `RECOVERY_REQUIRED`는 TSA activation transaction 상태에만 사용한다. 공개 `SUSPENDED` 상태를 정의하지 않으며 내부 사용 차단은 CP가 요구하는 revocation을 대체하지 않는다.
+
+이 절의 TSA re-enrollment는 project policy에 따라 새 key와 새 CSR을 사용하고 전체 profile 검증을 다시 수행한다. Challenge를 사용하는 profile만 새 challenge를 사용한다. 같은 public key의 renewal 또는 재발급은 허용하지 않는다. Staged activation을 채택한 TSA 배포에서는 새 Leaf가 X.509 관점상 `ISSUED_VALID`이어도 provider hardware가 해당 key를 `STAGED_DISABLED`로 두고 RFC 3161 sign command를 거부한다. Status service의 `good`은 activation을 뜻하지 않는다.
+
+Staged activation을 채택한 TSA 배포의 initial activation과 re-key는 다음 idempotent protocol을 동일하게 사용한다.
+
+1. 장치는 새 certificate를 `STAGED_DISABLED` key에 설치한다. re-key이면 old key만 `SIGNING_ACTIVE`이고 initial이면 old key가 없다. hardware ACL은 staged key의 RFC 3161 및 raw signing을 모두 거부한다.
+2. 클라이언트가 activation resource를 먼저 생성하면 서버가 `activationId`, transaction/profile/operation, 32-byte Prepare challenge, audience, service/TSU/serial namespace, old/new binding, expected counter, HSM 계산 `hardwareBindingDigest`, rollback epoch, provider manifest sequence와 whole-second validity를 저장·반환한다.
+3. Attestation signer가 서버 응답 전체, device observed `issuedAt`, `old=SIGNING_ACTIVE|ABSENT`, `new=STAGED_DISABLED`를 묶은 Prepare Receipt를 서명한다. 서버는 TSU별 lock 아래 receipt를 검증하고 짧은 TTL·single-use의 signed Commit Authorization을 저장·반환한다.
+4. TEE는 authorization을 검증한 뒤 한 rollback-safe transaction으로 old key를 `RETIRED`, new key를 `COMMITTED_DISABLED`, counter를 `n+1`로 만들고 동일 activation 재호출에 같은 durable signed Commit Receipt를 반환한다. 이 시점에도 Timestamp는 금지된다.
+5. 서버는 Commit Receipt를 검증하고 append-only activation journal과 projection을 `SERVER_FINALIZED`로 기록한 뒤 signed Finalization Token을 만든다. 응답 유실 시 GET이 같은 token을 반환한다.
+6. TEE는 Finalization Token을 확인한 뒤에만 new key를 `SIGNING_ACTIVE`로 허용한다. 서버 projection rollback은 sealed journal replay와 receipt/token reconciliation으로 복구한다. Journal 자체의 손실·충돌은 서버-side operation 차단, certificate revocation/status publication과 incident로 fail-closed하며, disconnected TEE는 승인된 status/reference-value refresh deadline 안에 중단한다. 즉시 원격 중단을 주장하지 않는다.
+
+Staged activation 기능을 production에 사용할 경우 activation artifact의 정확한 COSE_Sign1 서명 입력, deterministic-CBOR field map, platform/provider 검증키 수명주기, anti-rollback epoch, 만료·재시도와 복구 규칙을 versioned machine contract로 승인해야 한다. 해당 계약과 fault evidence가 없으면 그 activation 방식과 runtime timestamp 사용을 차단한다. 이는 base TSA Leaf issuance에 대한 C2PA prerequisite가 아니다. 격리된 non-production test CA에서 발급한 시험용 인증서는 production status/trust list에 게시하거나 production `SIGNING_ACTIVE`로 전환할 수 없다.
+
+Authorization 전 timeout은 안전하게 abort하고 새 certificate를 폐기한다. Authorization 후 receipt 유실은 장치가 같은 durable receipt를 재전송해 조정한다. receipt 검증 거부, server rollback 의심 또는 counter 충돌은 `RECOVERY_REQUIRED`이며 어떤 key도 임의로 되살리지 않는다. abandoned staged certificate와 상태가 암호학적으로 확인되지 않는 key의 certificate는 폐기한다. 동시 activation은 TSU lock과 expected counter로 하나만 승인한다. 사람의 확인이나 운영자 승인만으로 hardware Evidence를 우회하는 수동 activation은 금지한다. 이 staged activation 방식을 선택한 provider는 이 protocol과 hardware-enforced `STAGED_DISABLED`/`COMMITTED_DISABLED` ACL을 입증하기 전 해당 기능을 production에서 사용할 수 없다.
+
+
+이 절이 server activation 계약의 기준 위치다. [03](03-On-Device-Runtime.md)은 device-side acceptance를 소유한다. HSM PIN/share와 TSA key activation transaction은 별개다.
 
 모든 activation authorization/receipt/finalization artifact는 최소 `artifactType+version`, `transactionId/idempotencyKey`, `{organization, operator, tsaServiceId, tsuInstanceId, environment}`, provider/profile, `K_tsu` SPKI digest, TSA Leaf issuer+serial+digest, current/target key ID와 state, device epoch/monotonic counter, request/previous-artifact digest, `issuedAt/notBefore/expiresAt`, emergency/policy version과 signer key ID/signature를 결속한다. Receipt는 적용 결과, resulting device state/active-key count와 authorization digest를 device-authoritative signature로 결속한다. Unknown version, wrong tuple/key/certificate/environment, expiry, replay, counter rollback, out-of-order transition 또는 signature failure는 `RECOVERY_REQUIRED`이며 수동 `PASS`가 없다.
 
-- 새 TSA Leaf가 X.509 관점에서 `good`이어도 staged key는 RFC 3161 signing에 사용할 수 없다.
-- 서버는 device key state를 권위 있게 소유하지 않고 signed Prepare/Commit Receipt와 freshness를 기록한다.
-- timeout, response loss와 retry는 동일 durable receipt/finalization result로 reconciliation한다.
-- server journal 손실·counter 충돌·receipt 검증 실패는 `RECOVERY_REQUIRED`로 처리하고 수동 승인만으로 key를 활성화하지 않는다.
-- 한 TSU의 active timestamp key는 최대 하나여야 한다. 외부 TEE hardware ACL과 acceptance test가 이를 강제해야 한다.
-- HSM activation PIN/share와 TSA key activation transaction을 같은 `activation`이라는 이유로 혼동하지 않는다.
+선택적 hardware binding을 사용하는 배포는 tenant HSM의 versioned key로 provider profile ID와 canonical hardware handle의 길이를 구분한 deterministic-CBOR tuple에 HMAC-SHA-256을 적용한다. `hardwareBindingDigest`를 service/TSU/tenant에 연결하고 raw handle은 검증 뒤 저장하지 않는다. 기존 binding 재검증 기간에는 구 HMAC key를 verification-only로 유지한다. 서버 inventory는 장치 상태의 권위 있는 원본이 아니며 authenticated observation·counter·freshness만 기록한다. 기본 TSA 발급에 hardware Evidence 제출을 추가하는 조건으로 쓰지 않는다.
 
 ### 3.4 CA key generation·보호·backup
 
@@ -1043,5 +1060,8 @@ SLO 미달은 trust predicate를 완화하는 이유가 아니다. Issuance를 �
 ### 11.5 프로젝트 조사 자료의 사용 제한
 
 - [AL2 Evidence Enrollment 조사](appendix/c2pa-attestation-evidence-enrollment-spec.md)와 [SAK Evidence 설계](appendix/c2pa-sak-attestation-evidence-design.md)는 provider registry와 custom Evidence 설계 입력이다. C2PA가 정한 wire format으로 인용하지 않는다.
-- [On-Device TSA review draft](appendix/on-device-tsa-attestation-review-draft.md)는 `Superseded` historical review이므로 production profile 근거로 사용하지 않는다.
 - Provider별 실제 root, OID, schema, status, Reference Value와 test vector는 승인된 provider 원문·signed deployment artifact가 이 문서보다 우선한다.
+
+## 기존 수치 제안의 처리
+
+Overview에 있던 TSA leaf 기본·최대 90일, successful-sync/status 최대 age 24시간, accuracy 1초 이내 제안은 CPS·provider별 승인 전 후보값으로 유지한다. 현재 결정 register의 `TBD`를 이 값으로 자동 해소하지 않는다. CP의 24시간마다 온라인 동기화 **시도**와 성공 freshness 24시간은 서로 다른 조건이다. 승인 시 유효기간·시간·오프라인 동작·장애 중단 시험과 함께 해당 register를 갱신한다.

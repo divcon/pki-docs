@@ -207,3 +207,34 @@ Accepted CPL의 `maxAssuranceLevel=2` product는 AL1/AL2 요청 경로를 모두
 - 각 `TBD`에 owner, resolution, blocking scope와 disabled state가 있는가.
 - `RENEWAL`은 금지되고 REKEY는 새 key와 전체 current gate를 거치는가.
 - URL, response, state machine, idempotency, retry와 stable error 설계가 신규 문서에 없는가.
+
+## 발급 판단 기록과 동시성 불변조건
+
+기존 Overview의 Claim 발급 기록 계약을 이관했다. 아래 필드는 요청자가 제출하는 body가 아니라 서버가 보존하는 판정 기록이다. 보존·개인정보 정책 승인은 별도다.
+
+```text
+Subscriber
+  + certificate profile
+  + request body schema/version과 canonical digest
+  + CPL record
+  + server-only GP-instance issuance history와 predecessor
+  + 해당 provider profile이 요구하는 server-held freshness/audience/replay context
+  + CSR digest/DER SPKI digest와 승인된 key-reuse identity(승인된 경우)
+  + Evidence가 있으면 그 digest와 chain digest
+  + Evidence가 있으면 provider root fingerprint, AK/SAK issuer+serial+SKI, TA measurement/version과 Reference Bundle version
+  + 해당 profile이 provider를 사용하면 provider profile/trust store/reference value version
+  + 개별 policy verdict
+  + 발급 인증서 serial/digest
+```
+
+TSA enrollment/activation transaction의 데이터, idempotency identity와 response-loss 재조회 의미는 [TSA 요청 계약](../tsa-leaf-enrollment-request/01-Enrollment-Request-Contract.md)과 [운영 §3.3](../04-Security-and-Operations.md#33-tsa-key-activation과-ca-validity의-분리)이 소유하며 위 Claim 기록에 적용하지 않는다.
+
+Claim issuance 판정은 다음을 보장한다.
+
+- challenge를 사용하는 provider profile에서는 freshness 값이 충분한 엔트로피를 갖고 request evaluation마다 고유하다.
+- freshness 값과 replay identity는 Subscriber, profile, CPL, CSR subject key와 하나의 request context에만 결속된다.
+- 같은 lineage/key에 대한 동시 요청 중 하나만 발급 단계에 진입한다.
+- one-time freshness/replay marker의 사용 여부와 발급 인증서 기록은 함께 보존한다.
+- Claim `INITIAL`은 server issuance history에 과거 발급이 없는 경우만 허용하고, `REKEY`는 같은 history의 정확한 predecessor와 새 key를 요구한다. 구·신 certificate overlap/cutover는 승인 lifecycle policy가 없으면 활성화하지 않는다.
+- C2PA의 same-key reuse 금지를 전체 Claim/TSA Subscriber Leaf 발급 이력에 적용하되, cross-encoding identity algorithm은 C2PA가 정하지 않는다. `OD-KEY-01`이 typed encoding, byte order, curve/algorithm registry, deterministic serialization과 known-answer vectors를 승인하기 전에는 임의 digest를 만들지 않고 모든 issuance를 비활성화한다.
+- Exact DER SPKI와 그 SHA-256은 CSR PoP, 같은 request의 Evidence/최종 Leaf equality와 진단에 사용할 수 있지만 cross-encoding reuse identity가 아니다. 승인된 identity profile이 생기면 그 identifier의 보존·privacy·collision/concurrency 정책도 함께 승인한다.

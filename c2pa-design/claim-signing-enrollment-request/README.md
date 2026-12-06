@@ -170,4 +170,7 @@ CSR Subject의 형식 검사, 발급 전 제품/CPL·권한 확인과 최종 Sub
 - [02 — CSR and Dynamic Evidence Requirements](02-CSR-and-Dynamic-Evidence-Requirements.md)
 - [Android — O.1~O.4 필드 매핑·체인·CSR 결속](02-CSR-and-Dynamic-Evidence-Requirements.md#android-key-attestation)
 - [03 — Server Validation, Traceability and Gaps](03-Server-Validation-Traceability-and-Gaps.md)
-- [04 — Independent Audit Resolution](04-Subagent-Audit-Resolution.md)
+
+## 과거 검토 이력
+
+[감사·정정 기록](04-Subagent-Audit-Resolution.md)은 당시 snapshot의 판단과 정정 경위를 보존한다. 현재 계약의 필수 읽기 순서에서는 제외한다. 당시 ZIP/hash 결과는 현재 파일의 검증 결과가 아니다.

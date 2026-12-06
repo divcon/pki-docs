@@ -11,7 +11,7 @@
 | 대상 | 용도 | 갱신 권한/제약 |
 |---|---|---|
 | 플랫폼 CA 신뢰 앵커 G0 | 플랫폼 인증서 체인 검증 | 플랫폼 신뢰 저장소 정책 |
-| C2PA Trust List의 신뢰 앵커 | 단말의 C2PA 신뢰 판단 | 우리 측 등록 대상은 공용 First 하나. 용도별 적용 조건은 [하위 ICA 설계](operating-model.md#subordinate-scope)에서 확인 |
+| C2PA Trust List의 신뢰 앵커 | 단말의 C2PA 신뢰 판단 | 우리 측 등록 대상은 공용 First 하나. 용도별 적용 조건은 [하위 ICA 설계](requirements.md#subordinate-scope)에서 확인 |
 | 신뢰 저장소 업데이트 권한 U | 신뢰 목록의 추가·제거 승인 | G0와 독립된 키·권한으로 설계 |
 | FOTA/secure boot 신뢰 키 B | 펌웨어와 부팅 코드 검증 | 기기별 FOTA·ROM·OTP·키 슬롯 정책 |
 
@@ -66,7 +66,7 @@ U는 기존 FOTA로 안전하게 bootstrap한 별도 업데이트 키 집합을 
 
 정상적인 G0→G1 교체는 아래 순서로 진행한다.
 
-CA·Subscriber·응답자 인증서의 교체에는 [새 키로 발급하는 절차](operating-model.md#rekey)를 적용한다. 같은 키의 인증서 만료일만 연장하는 방식을 사용하지 않는다. 구 계층을 중단해도 [기록 보존](operating-model.md#records)과 [OCSP 제공](operating-model.md#ocsp) 의무는 남으므로 상태 서비스의 유지·이관을 교체 계획에 포함한다. 아래 단계에서 기존 인증서를 새 키로 교체해야 하는 대상과 계속 검증만 지원할 대상을 구분한다.
+CA·Subscriber·응답자 인증서의 교체에는 [새 키로 발급하는 절차](requirements.md#rekey)를 적용한다. 같은 키의 인증서 만료일만 연장하는 방식을 사용하지 않는다. 구 계층을 중단해도 [기록 보존](requirements.md#records)과 [OCSP 제공](requirements.md#ocsp) 의무는 남으므로 상태 서비스의 유지·이관을 교체 계획에 포함한다. 아래 단계에서 기존 인증서를 새 키로 교체해야 하는 대상과 계속 검증만 지원할 대상을 구분한다.
 
 1. 새 G1·First 키를 생성하고, G1이 필요한 저장소와 First 등록 대상 목록을 정한다.
 2. U가 승인한 번들로 새 공개 앵커를 **먼저 추가**한다. 기존 G0 경로를 즉시 지우지 않는다.
@@ -97,7 +97,7 @@ PQC는 공개 Root 파일만 교체하는 작업이 아니다. 최소 네 영역
 | 단말 | X.509/SPKI/서명 파서, 검증 라이브러리, 메모리·저장소·TEE 지원 |
 | 업데이트/부팅 | U와 B의 알고리즘, ROM 제약, 새 검증 코드를 도입할 안전한 경로 |
 
-[FIPS204]는 ML-DSA 표준이며, 확인일의 [AWS-MECHANISMS]에는 PKCS#11 ML-DSA 지원이 기재돼 있다. 그러나 이것은 선택한 HSM/SDK의 FIPS 적합성, CLI quorum 또는 C2PA 수용성을 함께 증명하지 않는다. 검토한 CP v0.2의 CA 프로파일은 RSA/EC를 명시하므로 ML-DSA 인증서를 현재 C2PA용으로 바로 채택하지 않는다.
+[FIPS204]는 ML-DSA 표준이다. HSM 제품이 미정이므로 실제 알고리즘·SDK 지원, 모듈 인증, 다인 통제·백업과의 호환성은 제품 선정 후 검증한다. 알고리즘 지원만으로 C2PA 수용성을 판단하지 않는다. 검토한 CP v0.2의 CA 프로파일은 RSA/EC를 명시하므로 ML-DSA 인증서를 현재 C2PA용으로 바로 채택하지 않는다.
 
 ### 단계적 전환안
 
@@ -121,4 +121,3 @@ PQC Root에 고전 서명으로 교차서명해도 고전 검증 경로의 양�
 [SUIT]: https://www.rfc-editor.org/rfc/rfc9124.html
 [NIST-KM]: https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-57pt1r5.pdf
 [FIPS204]: https://csrc.nist.gov/pubs/fips/204/final
-[AWS-MECHANISMS]: https://docs.aws.amazon.com/cloudhsm/latest/userguide/pkcs11-mechanisms.html

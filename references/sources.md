@@ -53,7 +53,7 @@ Root Key 추가 자료는 아래 경로에 보관한다. 상세 출처와 기존
 | RFC 5280·6960·6024·9124 | `references/local/rfc/` | RFC Editor의 `.txt` 원문 |
 | NIST SP 800-57 Part 1 Rev.5·FIPS 204 | `references/local/nist/` | 원문 PDF 2개와 FIPS 204 소개 페이지 |
 | TUF specification 1.0.36 | `references/local/tuf-specification/tuf-spec.md` | 공식 `v1.0.36` tag, commit `59e601ed29c0d2e497264ae8b31c11b8ef07df1e` |
-| AWS CloudHSM·중국 리전 서비스 목록 | `references/local/aws/` | 2026-10-11 취득 HTML 8개 |
+| 과거 AWS CloudHSM·중국 리전 조사 원문 | `references/local/aws/` | 2026-10-11 취득 HTML 8개. 현재 제품 선택·필수 구현 자료는 아님 |
 | EJBCA·Microsoft AD CS·OpenSSL ca | `references/local/products/` | 2026-10-11 취득 HTML 3개 |
 
 `references/local/`도 루트 `.gitignore`로 제외한다. 총 20개의 개별 다운로드 파일을 보관하며, Git 저장소와 worktree의 파일은 이 수에 포함하지 않는다. 기존 목록에 SHA-256이 기록된 RFC 2개와 Conformance 6개 파일은 모두 일치했다.

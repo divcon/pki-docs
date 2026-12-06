@@ -1,6 +1,6 @@
 # 03. 키 생성 세레모니 스크립트 요구사항
 
-CP v0.2 §6.1.1의 CA 키 생성 통제와 상세 스크립트 구성 항목을 추적한다. 이 절은 PDF 본문 21–22쪽(PDF 파일의 24–25쪽)의 “Key Pair Generation and Installation by CAs”에 해당한다. 실제 수행 순서·생성 전 확인·기록·중단 처리는 [Key Ceremony](../ceremony/README.md)에서 관리한다.
+CP v0.2 §6.1.1의 CA 키 생성 통제와 상세 스크립트 구성 항목을 추적한다. 이 절은 PDF 본문 21–22쪽(PDF 파일의 24–25쪽)의 “Key Pair Generation and Installation by CAs”에 해당한다. 기존 ceremony 폴더는 비웠으며 현재 실행 스크립트는 없다. 이 문서는 새 절차의 입력 요구사항이고 실제 수행 순서·확인·기록·중단 처리는 별도로 작성·검증해야 한다.
 
 ID별 원문 파일·고정 줄·절은 [원문 위치 대응표](06-source-map.md)에 있다.
 

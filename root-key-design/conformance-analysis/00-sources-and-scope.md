@@ -50,7 +50,7 @@ CP Standard Terms는 대문자에만 BCP 14를 적용하고(CP L10–12), Spec �
 - Claim Signing/OCSP/TSA leaf는 CA의 허용 사용, 발급 책임, 폐지 서비스 경계를 설명하는 범위에서 포함했다.
 - GP 보안 수준(AL1/AL2)의 제품 구현 세부사항은 Root 키 자체 요구가 아니다. 발급 CA가 확인해야 할 접점은 04에 정리했다.
 - 법률·개인정보·재무 조항은 운영 주체의 별도 의무로 식별한다. 공개 자료 밖의 실제 서명 계약, 비공개 심사 체크리스트, 관리자의 개별 유권해석은 확보하지 않았다. 따라서 문서 조사 완료와 실제 심사 통과는 별도다.
-- 이번 감사 대상은 이 디렉터리다. 연결된 [ceremony 문서](../ceremony/README.md)와 다른 설계 산출물의 절차·환경 적합성까지 승인한 것은 아니다. 후속 설계는 이 보고서의 요구 ID와 미확정 해석을 인계받아야 한다.
+- 이번 감사 대상은 이 디렉터리다. 당시 연결한 ceremony 문서는 정리로 삭제되었다. 이 감사가 다른 설계 산출물의 절차·환경 적합성까지 승인한 것은 아니다. 후속 설계는 이 보고서의 요구 ID와 미확정 해석을 인계받아야 한다.
 
 [program]: https://github.com/c2pa-org/conformance-public/blob/2466172859fad1215f7aaf7e3768b41a0ac29abc/docs/v0.2/C2PA%20Conformance%20Program.md
 [spec]: https://github.com/c2pa-org/specifications/blob/9c58c8c27044e44e8601f6ab13f1bcac1376eb1f/build/site/specifications/2.4/specs/C2PA_Specification.html

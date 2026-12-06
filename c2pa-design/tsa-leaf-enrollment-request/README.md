@@ -93,7 +93,6 @@ CSR Subject의 구조·프로젝트 C/O/CN 입력 정책 검사와 TSA 운영기
 
 - [02-CSR-and-Attestation-Requirements.md](02-CSR-and-Attestation-Requirements.md): CSR 필수 범위와 optional attestation 규칙
 - [03-Server-Validation-Traceability-and-Gaps.md](03-Server-Validation-Traceability-and-Gaps.md): 서버 validation gate, 원문 추적, 정정된 gap 분류
-- [04-Subagent-Audit-Resolution.md](04-Subagent-Audit-Resolution.md): 이전 결론의 철회 및 감사 결과
 
 ## 6. 외부 원문
 
@@ -106,3 +105,7 @@ CSR Subject의 구조·프로젝트 C/O/CN 입력 정책 검사와 TSA 운영기
 - [RFC 2986 — PKCS #10](https://www.rfc-editor.org/rfc/rfc2986.html)
 - [RFC 3161 — Time-Stamp Protocol](https://www.rfc-editor.org/rfc/rfc3161.html)
 - [RFC 5280 — PKIX Certificate Profile](https://www.rfc-editor.org/rfc/rfc5280.html)
+
+## 과거 검토 이력
+
+[감사·정정 기록](04-Subagent-Audit-Resolution.md)은 당시 snapshot의 판단과 정정 경위를 보존한다. 현재 계약의 필수 읽기 순서에서는 제외한다. 당시 ZIP/hash 결과는 현재 파일의 검증 결과가 아니다.

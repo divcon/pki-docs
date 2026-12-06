@@ -1,46 +1,28 @@
-# PKI 설계 문서
+# PKI 설계와 CA 서버 구현
 
-C2PA 적용 설계와 Root Key 관련 설계·작업 내용을 관리하는 문서 저장소다. 주제별 디렉터리의 README에서 문서 범위와 현재 상태를 확인한다.
+플랫폼 공용 Root CA의 키 관리 운영 정책을 설계하고, C2PA 요구사항을 적용한 CA 서버를 구현·검증하기 위한 문서 저장소다. 현재는 설계·요구사항 분석 단계이며, 문서의 존재가 코드 구현·HSM 검증·운영 승인 완료를 뜻하지 않는다.
 
-## 문서 안내
+## 시작 문서
 
-| 디렉터리 | 내용 | 시작 문서 |
+| 목적 | 시작 위치 | 관리하는 내용 |
 |---|---|---|
-| `c2pa-design/` | C2PA 인증서 발급·관리, 단말 연동과 보안 운영에 관한 기존 설계·검토 문서 | [C2PA 설계 문서](c2pa-design/README.md) |
-| `root-key-design/` | Root Key 관련 작업을 위한 공간. 작업 범위와 방식은 진행하면서 정한다. | [Root Key 설계](root-key-design/README.md) |
-| `references/` | 공식 자료의 출처, 버전과 로컬 확보 방법 | [원문 자료 목록](references/sources.md) |
+| 플랫폼 Root CA 운영 정책 | [플랫폼 키 관리](root-key-design/README.md) | Root·서비스 ICA 관리 책임, 환경별 승인·기록·백업·복구 |
+| C2PA CA 서버 설계 | [C2PA 설계](c2pa-design/README.md) | Claim Signing·TSA 발급 정책, 요청 검증, 상태 관리와 외부 연동 |
+| 구현 준비와 시험 | [구현 로드맵](c2pa-design/05-Conformance-and-Roadmap.md) | 첫 구현 범위, 선행 결정, 시험과 완료 상태 |
+| 원문 확보 | [원문 자료 목록](references/sources.md) | 공식 자료의 출처·버전·로컬 확보 방법 |
 
-## 디렉터리 구조
+플랫폼 공용 정책은 Root → 서비스 ICA의 관리 책임과 운영 기준을 다룬다. C2PA CA 서버 문서는 해당 서비스의 발급 계약과 검증을 다룬다. 각 문서의 적용 범위에 맞춰 설계한다.
 
-```text
-./
-├── README.md
-├── AGENTS.md
-├── .gitignore
-├── c2pa-design/
-│   ├── README.md
-│   └── ...                       # 기존 설계 문서와 하위 디렉터리
-├── root-key-design/
-│   └── README.md
-├── references/
-│   ├── sources.md
-│   ├── root-key-sources.md
-│   ├── download-manifest.json   # 취득 URL·시각·해시·Git commit
-│   └── local/                   # 추가 원문 로컬 사본, Git 제외
-├── specifications/               # 공식 자료 로컬 사본, Git 제외
-├── conformance-public/           # 공식 자료 로컬 사본, Git 제외
-├── rfc3161.txt                    # 공식 자료 로컬 사본, Git 제외
-└── rfc5816.txt                    # 공식 자료 로컬 사본, Git 제외
-```
+## 현재 상태
 
-## 원문 자료와 작성 기준
+- 플랫폼 Root CA 운영 정책은 검토·승인 전 제안이다. 정책 결정 후 시스템 구성과 실행 절차를 구체화한다.
+- C2PA 발급 요청·운영·외부 연동 문서는 초안이다. 첫 구현 대상, 운영 파라미터와 필요한 검증을 확정해야 한다.
+- 문서마다 상세 규칙을 관리하는 위치를 지정한다. 개요는 그 위치를 안내하고 같은 정책의 상세본을 반복 관리하지 않는다.
 
-공식 자료의 로컬 사본은 Git에 포함하지 않는다. 새 환경에서는 [원문 자료 목록](references/sources.md)에 따라 자료를 확보하고, 각 설계 문서에 명시된 원문 버전·commit·조항을 확인한다.
+## 원문과 작성 기준
 
-설계 문서와 원문 목록은 프로젝트 산출물이다. 요구사항과 사실을 검증할 때는 공식 원문을 확인하고, 표준 요구와 프로젝트 설계 선택을 구분한다. 세부 작성·검색 규칙은 [AGENTS.md](AGENTS.md)를 따른다.
+`c2pa-design/`와 `root-key-design/`는 프로젝트 산출물이며 표준·사실의 독립 근거가 아니다. 요구를 검증할 때는 [AGENTS.md](AGENTS.md)에 따라 두 디렉터리 밖의 고정 원문을 확인한다. `references/sources.md`도 출처 안내이며 사실 근거 자체가 아니다.
 
-## 기존 경로와 기록
+공식 원문 사본인 `specifications/`, `conformance-public/`, `references/local/`, `rfc3161.txt`, `rfc5816.txt`는 Git에서 제외한다. 새 환경에서는 원문 목록에 따라 확보하고, 각 문서가 지정한 버전·commit을 유지한다.
 
-기존 `architecture/`는 `c2pa-design/`으로 이름을 변경했다. 문서의 내부 디렉터리 구성은 유지한다.
-
-과거 감사 기록, `tmp/`의 작업 프롬프트와 ZIP 사본에는 작성 당시의 `architecture/` 경로가 남아 있다. 당시 경로·해시·감사 결과는 과거 기록으로 보존하며, 현재 파일은 같은 하위 경로의 `c2pa-design/`에서 찾는다. ZIP은 생성 당시의 사본이므로 현재 문서 탐색과 수정은 Markdown 파일을 기준으로 한다.
+과거 `architecture/` 경로와 감사 당시 snapshot은 Git 이력에서 확인한다. 현재 문서는 `c2pa-design/`에서 관리하며, 같은 내용을 담은 ZIP과 과거 작업 프롬프트는 현재 문서 묶음에 포함하지 않는다.

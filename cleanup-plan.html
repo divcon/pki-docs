@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PKI 문서 정리 계획 및 실행 결과</title>
+<style>
+:root{color-scheme:light;--ink:#172d3b;--muted:#5b6d77;--line:#d9e3e7;--accent:#17685f}*{box-sizing:border-box}body{margin:0;background:#eef3f4;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;line-height:1.8;word-break:keep-all;overflow-wrap:anywhere}main{max-width:1040px;background:#fff;margin:36px auto;padding:48px 60px;border-top:6px solid var(--accent)}h1{font-size:34px;letter-spacing:-.04em;line-height:1.35;margin:10px 0 18px}h2{font-size:23px;margin:38px 0 14px;line-height:1.45}h3{font-size:17px;margin:24px 0 10px}p{margin:12px 0}.eyebrow{color:var(--accent);font-size:12px;font-weight:700;letter-spacing:.12em}.meta,.note{font-size:13px;color:var(--muted)}.lead{font-size:18px}.box{background:#edf7f4;border-left:4px solid var(--accent);padding:18px 22px;margin:22px 0}.box p{margin:0}code{font-family:ui-monospace,Menlo,monospace;font-size:.84em;background:#f1f5f6;padding:2px 4px;border-radius:3px;word-break:break-word}table{width:100%;border-collapse:collapse;table-layout:fixed;margin:18px 0;font-size:14px}th,td{text-align:left;vertical-align:top;padding:12px 10px;border-bottom:1px solid var(--line)}th{background:#edf3f4}th:first-child{width:28%}ol,ul{padding-left:24px}li{margin:6px 0}.phase{padding-top:6px;border-top:1px solid var(--line);margin-top:26px}.done{font-size:14px;padding:12px 16px;background:#f4f7f8}.checklist{list-style:none;padding:0}.checklist li::before{content:'✓';margin-right:10px;color:var(--accent)}footer{margin-top:36px;border-top:1px solid var(--line);padding-top:18px;font-size:13px;color:var(--muted)}
+@media(max-width:720px){main{margin:0;padding:28px 20px}h1{font-size:28px}h2{font-size:21px}table{font-size:13px}thead{display:none}table,tbody,tr,td{display:block;width:100%}tr{padding:10px 0;border-bottom:1px solid var(--line)}td{border:0;padding:5px 0}td::before{content:attr(data-label);display:block;font-size:11px;font-weight:700;color:var(--accent);margin-bottom:2px}.box{padding:16px}.lead{font-size:17px}}
+@media print{body{background:#fff}main{margin:0;padding:0;max-width:none}h2,h3{break-after:avoid}tr,.box,.done{break-inside:avoid}@page{size:A4;margin:18mm}}
+</style>
+</head>
+<body><main>
+<header>
+<div class="eyebrow">PKI-DOCS / CLEANUP PLAN</div>
+<h1>PKI 문서 정리 계획 및 실행 결과</h1>
+<p class="lead"><strong>Root·First 설계와 C2PA CA 서버 설계를 함께 유지합니다.</strong> 중복 사본과 과거 작업 기록을 정리하고, 각 요구사항을 수정할 기준 위치를 하나로 정합니다.</p>
+<p class="meta">작성·실행일: 2026-12-06 · 상태: 문서 정리 완료 · 대상: 문서 구조·내용·참조 관계 · 커밋·푸시 미실행</p>
+</header>
+
+<section aria-label="CloudHSM 후속 정리">
+<h2>후속 정리 — CloudHSM 제품 전제 제거</h2>
+<p>2026-12-06 사용자 요청에 따라 CloudHSM 키 추출 조사, 키 생성 다인 통제 조사, Root CA HSM 사례 조사 문서 3개를 추가 삭제했습니다. 아래 최초 정리의 5개 삭제와 구분되는 후속 변경입니다.</p>
+<p>Root 요구사항 R04를 제품 미정 HSM 보관으로 변경하고, CA 앱의 CloudHSM·CU 전제 및 신뢰 앵커 교체 문서의 AWS 알고리즘 지원 참조를 제거했습니다. Global 중앙 키 보관·CN 개인키 미복제, HSM 보호·다인 통제·백업·복구 검증 요구는 유지합니다.</p>
+<p>과거 AWS 원문 사본과 다운로드 명세는 취득 이력으로 유지하고 출처 목록에 현재 제품 선택이 아님을 표시했습니다. 표준 전체 재검토나 HSM 구현·실환경 시험은 이번 문서 정리 범위에 포함하지 않습니다.</p>
+</section>
+
+<section aria-label="실행 결과">
+<h2>실행 결과</h2>
+<p><strong>Root·First와 C2PA CA 서버라는 두 설계 축을 유지하면서 이번 작업에서 5개 파일을 삭제하고 28개 파일을 수정했습니다.</strong> 기존 세레모니 등 85개 tracked 삭제는 복원하지 않았습니다. 이 수치는 이번 정리 시작 시점의 백업과 비교한 결과이며, 이전 삭제를 새 성과에 합산하지 않았습니다.</p>
+<table><thead><tr><th>작업</th><th>반영 결과</th></tr></thead><tbody>
+<tr><td data-label="작업">읽는 경로</td><td data-label="반영 결과">루트·Root README를 두 설계 축과 현재 상태에 맞게 개정했습니다. 현재 사용할 ceremony 스크립트가 없음을 명시했습니다.</td></tr>
+<tr><td data-label="작업">삭제 5개</td><td data-label="반영 결과">Claim/TSA ZIP 두 개, 임시 작업 프롬프트, 대체된 TSA 검토 초안, 통합한 Root 요구사항 대응표를 삭제했습니다. ZIP은 각 5개 파일 모두 정리 시작 snapshot의 Markdown과 bytes가 같음을 확인했습니다.</td></tr>
+<tr><td data-label="작업">C2PA 개요·상세</td><td data-label="반영 결과">Overview를 966줄에서 49줄로 줄였습니다. 고유 API 계약은 TSA 요청 문서, 선택적 Evidence와 DN 설계는 TSA 검증 문서, activation은 04, Claim 판정 기록은 Claim 03, 시험 목록은 05로 옮겼습니다. 중복 Android 필드 표는 Claim 상세로 연결했습니다.</td></tr>
+<tr><td data-label="작업">Root 결정·검증</td><td data-label="반영 결과">기존 R/N/V ID를 유지하고, 운영·다인 통제 설계 입력은 requirements와 CA 앱 기능/PoC에 반영했습니다. M01~M17의 원문 버전·분석 ID·미완료 검증을 conformance-analysis/05로 통합했습니다.</td></tr>
+<tr><td data-label="작업">부록·감사 기록</td><td data-label="반영 결과">Attestation 부록 3개를 설명/대안으로 구분했습니다. 감사 기록 2개는 정정 경위와 당시 증거를 보존하기 위해 유지하되 과거 snapshot임을 표시하고 기본 읽기 순서에서 제외했습니다.</td></tr>
+<tr><td data-label="작업">구현 인계</td><td data-label="반영 결과">05에 I01~I07 백로그, 시작 조건·통과 기준·현재 상태를 추가했습니다. 첫 profile 선택, key-reuse identity, API/provider/운영 승인과 실환경 시험은 미완료로 남겼습니다.</td></tr>
+</tbody></table>
+<p>문서 41개의 로컬 링크·참조 정의·앵커 350개를 검사해 깨진 참조가 없었습니다. Markdown 코드 블록·참조 정의와 <code>git diff --check</code>도 통과했습니다. 기존 JSON 근거 자료는 bytes를 변경하지 않았으며 CP·Program의 두 고정 revision 동일성을 확인했습니다. 외부 URL의 현재 접속 가능 여부나 표준 전체를 재감사한 결과는 아닙니다.</p>
+<p>이관 중 TSA DN의 ASN.1 타입을 명확히 했습니다. <code>C</code>는 RFC 5280 Appendix A.1의 PrintableString 제약을 따르고, <code>O/CN</code>의 UTF8String 선택은 프로젝트 제안입니다. TSA 90일·시간 freshness 같은 미승인 후보값은 운영 결정으로 자동 확정하지 않았습니다.</p>
+<p class="note">정리 전 snapshot: <code>/private/tmp/pki-cleanup-1mumu3gr/before.tar.gz</code>. 기존 세레모니 백업은 아래 경로에 유지했습니다. 임시 경로의 장기 보존은 보장하지 않습니다. HTML은 구조·UTF-8·단일 파일 구성을 점검했지만, 연결 가능한 브라우저가 없어 실제 화면 렌더링 검수는 수행하지 못했습니다.</p>
+<p class="note">아래 1~5절은 실행 전 합의한 계획과 완료 기준을 보존한 기록입니다. 실행 결과와 남은 개발 과제는 이 절 및 기존 05 로드맵을 기준으로 읽습니다.</p>
+</section>
+
+
+<section>
+<h2>1. 목표와 작업 경계</h2>
+<p>정리 후에는 처음 읽는 사람이 전체 목적과 현재 구현 범위를 파악하고, 개발자는 요청 형식·검증 정책·상위 CA 통제·운영 조건의 기준 문서를 바로 찾을 수 있어야 합니다. 파일 수 감소는 결과일 수 있지만 완료 조건으로 삼지 않습니다.</p>
+<div class="box"><p><strong>유지할 목적</strong><br>Root·First ICA의 신뢰 기반을 설계하고, C2PA 요구사항을 적용한 CA 서버를 구현·검증하기 위한 설계와 근거를 관리합니다.</p></div>
+<ul>
+<li><code>root-key-design/</code>: Root·First의 구성, 키 보호, 생성·발급 통제, 운영 책임과 상위 CA 관리 기능.</li>
+<li><code>c2pa-design/</code>: Claim Signing·TSA 인증서 발급 정책, 요청 계약, 검증, 상태 관리와 외부 연동 조건.</li>
+<li><code>references/</code>: 원문의 출처·버전·취득 정보와 별도 조사. 설계에서 채택한 결정은 설계 문서에 기록.</li>
+</ul>
+<p>이 계획에는 새 세레모니 작성, CA 서버 코드 구현, HSM 작업, 운영 승인이나 적합성 신청이 포함되지 않습니다. Root·First 관리와 하위 Issuing CA의 leaf 발급을 구분하며, 문서 정리를 이유로 기존 CA 계층이나 제품·프로파일 결정을 바꾸지 않습니다.</p>
+</section>
+
+<section>
+<h2>2. 시작 상태를 보존합니다</h2>
+<p>계획 작성 직전 확인한 상태는 <strong>현존 Git 추적 파일 51개, 그중 Markdown 44개, 미커밋 삭제 85개</strong>입니다. 삭제 85개는 세레모니 83개와 <code>root-key-design/operating-model.md</code>, <code>root-key-design/dual-control-options.md</code>입니다. 이 계획 파일은 해당 집계에 포함하지 않았습니다.</p>
+<ol>
+<li>실행 직전에 <code>git status</code>와 변경 내역을 다시 확인하고, 이후 생긴 사용자 변경을 구분합니다. 계획 작성 때의 파일 수를 실행 시점의 상태로 간주하지 않습니다.</li>
+<li>기존 삭제를 유지합니다. 두 삭제 문서의 필요한 결정은 Git 이력에서 검토할 수 있지만 파일을 자동 복원하지 않습니다.</li>
+<li>세레모니 전체 백업의 존재를 확인합니다. 특히 미추적 파일이었던 <code>root-first-002/cp-step-mapping.md</code>는 Git 이력만으로 복구할 수 없으므로 백업을 보존합니다.</li>
+<li>각 단계는 변경·검증 단위로 나눕니다. 실제 커밋 시 기존 삭제와 새 정리 변경이 섞이지 않도록 범위를 확인합니다. 이 계획 작성은 커밋·푸시를 실행하지 않습니다.</li>
+</ol>
+<p class="note">기존 백업 위치: <code>/private/tmp/pki-docs-ceremony-m4byrlto/ceremony.tar.gz</code>. 임시 경로이므로 장기 보존이 필요하면 실행 시 보존 위치를 별도로 정합니다.</p>
+</section>
+
+<section>
+<h2>3. 문서별 기준 위치</h2>
+<p>한 주제를 설명하는 짧은 개요는 남길 수 있습니다. 다만 필드·판정·정책의 상세 규칙을 여러 문서에서 각각 수정하게 만들지 않습니다. 아래는 새 파일을 늘리지 않고 기존 문서에 역할을 배정하는 안입니다.</p>
+<table><thead><tr><th>기준 문서</th><th>이 문서에서 관리할 내용</th><th>다른 문서에서의 처리</th></tr></thead><tbody>
+<tr><td data-label="기준 문서"><code>README.md</code></td><td data-label="관리할 내용">레포 목적, 두 설계 영역의 관계, 현재 작업 상태와 시작 문서</td><td data-label="다른 문서">세부 설계·과거 작업 설명을 반복하지 않음</td></tr>
+<tr><td data-label="기준 문서"><code>c2pa-design/Overview.md</code></td><td data-label="관리할 내용">전체 구성, 책임 경계, 주요 결정과 상세 문서 안내</td><td data-label="다른 문서">상세 API·오류·필드·운영 정책은 담당 문서로 연결</td></tr>
+<tr><td data-label="기준 문서"><code>01-Architecture-Foundation.md</code></td><td data-label="관리할 내용">시스템 경계, 신뢰 모델과 공통 설계 원칙</td><td data-label="다른 문서">개요에는 핵심만 설명하고 세부 원칙을 재정의하지 않음</td></tr>
+<tr><td data-label="기준 문서"><code>02-Certificate-Enrollment.md</code></td><td data-label="관리할 내용">발급 정책, 검증 책임, CSR 처리와 Claim·TSA별 적용 차이</td><td data-label="다른 문서">공통 정책은 연결하되 두 인증서 유형의 요구를 무리하게 합치지 않음</td></tr>
+<tr><td data-label="기준 문서">Claim·TSA 발급 요청 묶음의 01~03</td><td data-label="관리할 내용">요청 형식, 입력별 검증, 발급 조건과 미결정 사항</td><td data-label="다른 문서">02와 중복되는 상세 규칙의 소유 위치를 항목별로 정하고 연결</td></tr>
+<tr><td data-label="기준 문서"><code>03-On-Device-Runtime.md</code></td><td data-label="관리할 내용">CA와 외부 단말·TSA의 연동 및 수용 조건</td><td data-label="다른 문서">단말 내부 구현 제안은 참고·후속 범위로 구분</td></tr>
+<tr><td data-label="기준 문서"><code>04-Security-and-Operations.md</code></td><td data-label="관리할 내용">C2PA 발급 플랫폼의 수명주기, 상태 서비스, 사고 대응과 기록</td><td data-label="다른 문서">Root·First 고유의 통제값은 Root 설계로 연결</td></tr>
+<tr><td data-label="기준 문서"><code>05-Conformance-and-Roadmap.md</code></td><td data-label="관리할 내용">실제 구현 순서, 지원 범위, 시험과 완료·미완료 상태</td><td data-label="다른 문서">별도 로드맵·완료표를 반복 생성하지 않음</td></tr>
+<tr><td data-label="기준 문서"><code>root-key-design/requirements.md</code></td><td data-label="관리할 내용">Root·First의 확정 범위, 선택한 구조·정책과 남은 결정</td><td data-label="다른 문서">조사상의 제안을 확정된 값으로 복사하지 않음</td></tr>
+<tr><td data-label="기준 문서"><code>ca-software-requirements.md</code></td><td data-label="관리할 내용">상위 CA 관리 도구의 기능, 외부 책임, 구현 시점과 수용 조건</td><td data-label="다른 문서">leaf 발급 서버 기능과 구분하고 공통 기능의 연결 관계만 표시</td></tr>
+<tr><td data-label="기준 문서"><code>conformance-analysis/</code></td><td data-label="관리할 내용">요구의 적용 판단, 해석 질문, 고정 원문 위치와 분석 검증 기록</td><td data-label="다른 문서">같은 요구 분석을 새 대응표로 반복하지 않음</td></tr>
+</tbody></table>
+</section>
+
+<section>
+<h2>4. 실행 순서와 단계별 완료 기준</h2>
+
+<div class="phase"><h3>1단계 · 읽는 경로를 현재 상태에 맞춥니다</h3>
+<p><strong>대상:</strong> 루트 README와 두 설계 디렉터리의 README.</p>
+<ul>
+<li>프로젝트 목적을 두 설계 영역으로 설명하고, 현재 읽을 문서와 후속 과제를 구분합니다.</li>
+<li>비워진 세레모니 폴더, 삭제된 운영·다인 통제 문서를 현재 작업의 시작점으로 안내하는 문장을 정리합니다.</li>
+<li>Root·First는 설계 단계이며 실행 절차를 다시 작성할 수 있다는 상태만 기록합니다. 세레모니 본문이나 템플릿은 생성하지 않습니다.</li>
+</ul>
+<p class="done"><strong>완료:</strong> README만 읽어도 두 설계 영역의 목적과 현재 기준 문서를 알 수 있고, 현재 안내에 존재하지 않는 파일 링크가 없습니다.</p></div>
+
+<div class="phase"><h3>2단계 · 중복 사본과 명시적으로 대체된 문서를 정리합니다</h3>
+<p><strong>대상:</strong> 아래 네 파일과 이 파일을 가리키는 현재 문서의 참조.</p>
+<table><thead><tr><th>처리 후보</th><th>실행 전 확인</th><th>처리 방법</th></tr></thead><tbody>
+<tr><td data-label="처리 후보"><code>c2pa-design/claim-signing-enrollment-request.zip</code></td><td data-label="실행 전 확인">ZIP의 모든 파일이 해당 Markdown 폴더와 여전히 동일한지 확인</td><td data-label="처리 방법">동일하면 제거하고 다운로드·보존 안내를 수정</td></tr>
+<tr><td data-label="처리 후보"><code>c2pa-design/tsa-leaf-enrollment-request.zip</code></td><td data-label="실행 전 확인">동일성 확인. 이전 검토에서는 5개 모두 동일했음</td><td data-label="처리 방법">동일하면 제거. 차이가 생겼으면 고유 변경을 먼저 검토</td></tr>
+<tr><td data-label="처리 후보"><code>c2pa-design/tmp/claim-signing-enrollment-goal-prompt.md</code></td><td data-label="실행 전 확인">현재 결정의 유일한 기록이 남아 있는지 확인</td><td data-label="처리 방법">필요한 결정은 기준 문서로 옮기고 작업 지시문 제거</td></tr>
+<tr><td data-label="처리 후보"><code>c2pa-design/appendix/on-device-tsa-attestation-review-draft.md</code></td><td data-label="실행 전 확인">Superseded 표시, 대체 문서, 남겨야 할 정정 사항 확인</td><td data-label="처리 방법">현재 설계에 반영되지 않은 유효한 내용이 없으면 제거</td></tr>
+</tbody></table>
+<p class="done"><strong>완료:</strong> 삭제한 파일에만 남아 있던 유효한 결정이 없고, 현재 문서에서 해당 파일로 이동하는 참조가 남지 않습니다.</p></div>
+
+<div class="phase"><h3>3단계 · C2PA 개요와 상세의 중복을 통합합니다</h3>
+<p><strong>대상:</strong> Overview, 01~05, 두 발급 요청 묶음과 Attestation 부록.</p>
+<ol>
+<li>Overview의 API·필드·런타임·수명주기·시험·로드맵 절을 기준 문서와 대조합니다. 요약에 필요한 내용만 남기고 상세 규칙은 소유 문서로 옮기거나 연결합니다.</li>
+<li>02와 두 발급 요청 묶음의 정책·입력 검증을 대조합니다. 동일한 규칙은 한 곳에 두고, Claim과 TSA의 적용 차이는 유지합니다.</li>
+<li>Attestation 부록 세 개에 대해 채택된 설계·비교 대안·보류 사항을 표시합니다. 고유한 증거 형식·검증 조건을 확인하기 전에는 파일 전체를 삭제하지 않습니다.</li>
+<li>두 <code>04-Subagent-Audit-Resolution.md</code>의 정정 사항과 사용자 결정을 현재 본문에 반영합니다. 그 뒤 작업 이력만 남은 경우 제거합니다. 삭제가 어렵다면 역사적 검토 기록으로 표시하고 기본 읽기 순서에서 제외합니다.</li>
+<li>03의 단말 내부 구현과 서버 연동 조건을 구분하고, 05의 계획을 실제 구현 상태와 연결할 수 있는 형태로 정리합니다.</li>
+</ol>
+<p class="done"><strong>완료:</strong> 같은 필드·정책을 바꾸기 위해 두 문서의 상세 규칙을 각각 수정할 필요가 없고, 정정 기록을 읽지 않아도 현재 발급 계약을 이해할 수 있습니다.</p></div>
+
+<div class="phase"><h3>4단계 · Root 설계의 결정과 요구 추적을 연결합니다</h3>
+<p><strong>대상:</strong> requirements, CA 앱 기능, 요구사항 대응표와 conformance-analysis.</p>
+<ol>
+<li>확정된 사용자 결정, 잠정안, 조사 해석, 미정 값을 구분합니다. 삭제된 운영·다인 통제 문서가 필요한 결정의 유일한 위치였으면 Git 이력에서 확인해 적절한 현행 문서에 반영합니다. 상충하는 값은 임의로 확정하지 않습니다.</li>
+<li>CA 앱 기능은 최초 생성·발급에 필요한 기능, 상태 서비스 개시 전 필요한 기능, 하위 ICA 운영 전 필요한 기능으로 구분합니다. 이후 운영 기능을 불필요하다고 일괄 제거하지 않습니다.</li>
+<li><code>c2pa-requirements-matrix.md</code>의 항목을 기존 분석 요구 ID에 대응시킵니다. 적용 대상·원문 버전·미해결 증빙을 보존하고, 고유한 내용이 통합된 뒤 파일 제거 여부를 결정합니다.</li>
+<li>현행 결정과 미해결 질문의 위치를 통일합니다. 추적이 필요한 기존 ID는 유지하거나 기존 분석 문서 안에 대응 관계를 기록합니다.</li>
+<li><code>trust-anchor-migration.md</code>는 후속 설계로 유지합니다. 현재 키·프로파일 선택에 영향을 주는 제약만 초기 설계에 연결합니다.</li>
+</ol>
+<p class="done"><strong>완료:</strong> Root·First의 현재 결정과 미결 사항을 삭제된 파일 없이 찾을 수 있고, 요구사항 추적에서 적용 대상·원문 버전·검증 상태가 유실되지 않습니다.</p></div>
+
+<div class="phase"><h3>5단계 · 근거와 링크를 확인합니다</h3>
+<p><strong>대상:</strong> 변경한 본문, references, 원문 목록·대응표·manifest와 로컬 링크.</p>
+<ul>
+<li>설계 문서를 표준 요구의 독립 근거로 쓰지 않습니다. 통합 과정에서 의미를 바꾸거나 상충한 요구는 해당 문서가 지정한 고정 원문을 설계 디렉터리 밖에서 확인합니다.</li>
+<li>원문 commit·버전이 다르면 최신이라는 이유만으로 합치지 않습니다. 출처 안내, 취득 기록, 분석용 원문 manifest, schema 시험 결과의 역할을 구분해 유지합니다.</li>
+<li>수정한 Markdown의 상대 경로·앵커·참조형 링크를 확인합니다. URL 인코딩을 해석하고 코드 예시와 실제 링크를 구분합니다.</li>
+<li>과거 기록에서 당시 경로를 설명하는 문장은 남길 수 있지만, 존재하지 않는 파일을 현재 읽기 경로처럼 안내하지 않습니다.</li>
+<li>최종 diff를 시작 상태와 비교해 기존 사용자 변경을 덮어쓰거나 의도하지 않은 삭제를 추가하지 않았는지 확인합니다.</li>
+</ul>
+<p class="done"><strong>완료:</strong> 현재 탐색 경로의 깨진 링크가 없고, 변경한 요구의 근거·버전과 적용 범위를 설명할 수 있습니다. 해결하지 못한 해석은 명시적으로 미정 상태에 남깁니다.</p></div>
+
+<div class="phase"><h3>6단계 · 다음 구현 작업으로 인계합니다</h3>
+<p><strong>대상:</strong> <code>05-Conformance-and-Roadmap.md</code>와 Root의 CA 앱 기능 문서.</p>
+<ul>
+<li>첫 구현 대상 인증서 종류, 상위 CA 관리와 발급 서버의 경계, 필요한 도구·원문 기준을 기록합니다. AL1·AL2·TSA 중 무엇부터 할지는 자동 확정하지 않습니다.</li>
+<li>선택한 경로의 요청 검증·승인·서명·결과 검사·저장에 기존 요구사항 ID를 연결합니다.</li>
+<li>정상 발급 외에 잘못된 CSR, 승인 후 입력 변경, 중복 요청, 서명 후 저장 실패 등 필요한 시험과 기대 결과를 기록합니다.</li>
+<li>개발용 검증, 실제 HSM 검증, 운영 준비, 공식 적합성 상태를 구분합니다. 별도 계획 파일을 추가로 늘리지 않고 기존 로드맵에 관리합니다.</li>
+</ul>
+<p class="done"><strong>완료:</strong> 구현 담당자가 시작할 기능과 검증할 실패 사례를 알 수 있으며, 미정 사항이 어느 작업을 막는지 드러납니다. 이번 정리 작업에서 코드 구현 완료를 주장하지 않습니다.</p></div>
+</section>
+
+<section>
+<h2>5. 최종 검수 목록</h2>
+<ul class="checklist">
+<li>Root·First와 C2PA 두 설계 영역의 목적과 시작 문서가 명확합니다.</li>
+<li>세레모니 폴더와 기존 삭제 상태를 임의로 복원하지 않았습니다.</li>
+<li>중복 ZIP·작업 프롬프트·대체된 초안의 처리 결과가 설명됩니다.</li>
+<li>통합·삭제한 문서의 고유한 결정과 정정 사항이 보존됐습니다.</li>
+<li>Claim·TSA·Root·First·하위 Issuing CA의 책임과 적용 요구를 혼합하지 않았습니다.</li>
+<li>현재 탐색 경로에 존재하지 않는 파일·앵커 링크가 없습니다.</li>
+<li>고정 원문과 프로젝트 선택을 구분하고, 해결하지 못한 해석을 남겼습니다.</li>
+<li>첫 구현 범위·미결정 사항·시험 조건을 기존 로드맵에서 찾을 수 있습니다.</li>
+<li>정리 전후 변경 파일, 삭제·통합 결과, 남은 과제를 짧게 보고합니다.</li>
+</ul>
+<p>기존 구조를 유지하므로 <code>archive/</code> 같은 새 보관 디렉터리나 중복 대응표는 기본적으로 만들지 않습니다. 이 계획도 실행이 끝나면 실제 결과에 맞춰 종료 상태를 표시하고, 기존 README의 상시 안내 문서로 추가하지 않습니다.</p>
+</section>
+<footer>작성 기준: 사용자가 확인한 두 설계 영역의 유지 목적, 현재 로컬 파일 상태, 기존 문서의 일관성 검토. write-reports-and-docs 스킬 적용. 이 파일은 정리 계획·실행 결과이며 표준·제품 동작의 사실 근거가 아닙니다.</footer>
+</main></body></html>

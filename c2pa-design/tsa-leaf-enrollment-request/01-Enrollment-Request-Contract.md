@@ -187,3 +187,33 @@ single-active-key를 강제하기 위한 local ACL/state machine과 activation p
 - **비요구:** 그 state를 TSA Leaf API 호출마다 서명된 Evidence로 제출.
 
 따라서 activation 계약이 미정이라는 사실은 해당 activation 구현의 production blocker일 수 있지만, 그 자체로 기본 TSA Leaf 인증서 발급 표준의 blocker는 아니다.
+
+## 10. API operation과 영속성 계약
+
+아래는 기존 Overview의 TSA 전용 API 설계를 이관한 것이다. 구현 완료나 production 승인 상태가 아니며 versioned machine-readable schema 승인이 남아 있다. Activation operation은 해당 선택 기능을 채택한 배포에만 적용한다.
+
+| Operation | 목적 |
+|---|---|
+| `POST /v1/tsa-services/{tsaServiceId}/tsu-slots` | 승인된 TSA 운영자가 수량 제한 안에서 서버 식별 TSU slot과 영구 비재사용 `serialNamespace` 생성 |
+| `POST /v1/enrollments` | profile별 transaction 생성; Evidence/challenge-using profile만 challenge 추가. TSA는 기존 server-issued TSU slot을 참조 |
+| `POST /v1/enrollments/{transactionId}/submission` | CSR과 조건부 Evidence 제출 |
+| `GET /v1/enrollments/{transactionId}` | 상태, 안정적 오류 또는 발급 결과 조회 |
+| `POST /v1/enrollments/{transactionId}/activations` | TSA activation ID와 Prepare challenge/binding을 먼저 생성 |
+| `POST /v1/activations/{activationId}/prepare-receipt` | signed Prepare Receipt를 검증하고 Commit Authorization 반환 |
+| `POST /v1/activations/{activationId}/commit-receipt` | 장치의 durable Commit Receipt 제출 및 서버 finalization |
+| `GET /v1/activations/{activationId}` | 동일 signed finalization 결과를 idempotent하게 조회 |
+| `POST /v1/activations/{activationId}/reconciliation` | durable receipt/token과 append-only journal로 rollback된 projection 복구 |
+| `POST /v1/certificates/{certificateId}/revocation-requests` | issuer+serial+certificate digest로 특정한 인증서의 폐기 요청 접수 |
+
+
+`POST /v1/tsa-services/{tsaServiceId}/tsu-slots`는 operator 권한과 quota를 확인한 뒤 opaque `tsuInstanceId`와 service-wide unique `serialNamespace`를 발급한다. Namespace는 같은 TSU의 re-key에 유지하며 다른 TSU에 영구 재사용하지 않는다. Service/TSU/tenant와 확인된 Subject의 연결은 서버가 관리한다. 다른 tenant의 resource는 존재 여부를 노출하지 않는다.
+
+`INITIAL`은 `rotationOfCertificate`를 금지한다. `REKEY`는 현재 인증서의 issuer DER SHA-256, serial, certificate DER SHA-256을 모두 요구하고 service/TSU/tenant/current-certificate binding을 재확인한다. 각 digest의 wire encoding은 schema 승인 때 고정한다.
+
+동일 idempotency identity와 동일 입력의 재시도는 같은 결과를 반환하며 새 인증서를 발급하지 않는다. CSR 또는 선택적 Evidence가 바뀌면 같은 transaction의 재시도로 받지 않는다. Challenge를 사용하는 profile은 발급 결과와 challenge 소비 상태를 함께 복구한다.
+
+성공 응답의 chain은 leaf issuer부터 모든 필요한 intermediate를 포함하고 root/trust anchor를 제외한다. 개인키·signing handle을 반환하지 않는다. Claim/Manifest/MessageImprint/arbitrary payload 서명이나 network TSA runtime endpoint는 제공하지 않는다.
+
+선택적 Evidence의 media type은 provider별로 `application/pkix-cert`, `application/eat+cwt` 또는 등록된 COSE media type 하나로 고정한다. X.509 Evidence는 leaf를 `evidence`, 중복 없는 intermediate를 `x5chain`에 넣는다. COSE/EAT는 token을 `evidence`, signer leaf부터 intermediate 순서를 `x5chain`에 넣는다. 전송된 root는 신뢰 anchor를 결정하지 않는다. 서버 trust store와 검증된 claim만 판정에 사용한다.
+
+Activation의 binding·receipt·복구와 hardware identity 보호는 [운영 계약 §3.3](../04-Security-and-Operations.md#33-tsa-key-activation과-ca-validity의-분리)에서 관리한다.

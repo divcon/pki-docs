@@ -106,7 +106,6 @@
 - [C2PA AL2 Attestation Guide](c2pa-al2-attestation-guide.md)
 - [C2PA AL2 Evidence Enrollment Specification](c2pa-attestation-evidence-enrollment-spec.md)
 - [C2PA SAK Attestation Evidence Design](c2pa-sak-attestation-evidence-design.md)
-- [On-Device TSA Custom Attestation Review Draft](on-device-tsa-attestation-review-draft.md)
 
 각 문서에 대해 다음을 추가로 표시한다.
 
